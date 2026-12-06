@@ -319,8 +319,9 @@ function renderCheck(){if(!ck)newCheck();const c=ck,box=$('cbox');
   if(c.step==='snd'){const it=c.snd[c.i];box.innerHTML=`<div class="count">Part 1 of 3: sounds. ${c.i+1} of ${c.snd.length}</div><button class="speak" id="csay">Hear the sound</button><p class="fb">Which tile makes that sound?</p><div class="row">${it.o.map(g=>`<button class="tile big ${kind(g)}" data-ca="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
   if(c.step==='word'){const it=c.words[c.i];box.innerHTML=`<div class="count">Part 2 of 3: words. ${c.i+1} of ${c.words.length}</div><p class="word rd" style="font-size:calc(var(--rs) * 2)">${esc(it.a)}</p><p class="fb">Read the word, then tap its picture.</p><div class="opts pics">${it.o.map(o=>`<button class="opt" data-ca="${esc(o.w)}" aria-label="picture choice">${o.pic}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
   const pl=Math.max(0,Math.min(place(),4)-1),words=PAGES[pl].split(' ');c.pl=pl;
-  if(c.step==='page'){box.innerHTML=`<div class="count">Part 3 of 3: read a page (${esc(LEVELS[pl].name)})</div>${c.t0?`<div class="timer" id="ctime">0:00</div><p class="pass">${esc(PAGES[pl])}</p><div class="ctl"><button class="btn ok" id="cdone">I've finished</button></div>`:`<p class="hint" style="max-width:50ch;font-size:17px">Read the page out loud at your own pace. The page appears when you press Start, and a timer runs while you read.</p><div class="ctl"><button class="btn go" id="cgo">Start reading</button></div>`}`;return}
-  if(c.step==='mark'){box.innerHTML=`<h2>Which words were tricky?</h2><p class="hint" style="max-width:56ch">Tap every word that was missed, misread, or needed help. Tap again to undo. If every word was right, just press Done.</p><p class="pass">${words.map((w,i)=>`<button data-cm="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="cfin">Done</button></div>`;return}
+  if(c.step==='page'){box.innerHTML=`<div class="count">Part 3 of 3: read a page (${esc(LEVELS[pl].name)})</div>${c.t0?`<div class="timer" id="ctime">0:00</div><p class="pass">${esc(PAGES[pl])}</p><div class="ctl"><button class="btn ok" id="cdone">I've finished</button></div>`:`<p class="hint" style="max-width:50ch;font-size:17px">Read the page out loud at your own pace. The page appears when you press Start, and a timer runs while you read.</p>${micOpts()}<div class="ctl"><button class="btn go" id="cgo">Start reading</button></div>`}`;
+    if(c.t0&&(c.recOn||c.autoOn)&&c.live)box.insertAdjacentHTML('afterbegin','<p class="fb" style="color:var(--coral)">● Listening</p>');return}
+  if(c.step==='mark'){box.innerHTML=`<h2>Which words were tricky?</h2>${c.micErr?`<p class="fb" style="color:var(--coral)">${esc(c.micErr)}</p>`:''}${c.audio?`<audio controls src="${c.audio}" style="width:100%;max-width:520px"></audio>`:''}<p class="hint" style="max-width:56ch">${c.auto?'Speech recognition marked the words in coral as not heard. It can make mistakes, so listen back and tap any word to fix it.':'Tap every word that was missed, misread, or needed help. Tap again to undo. If every word was right, just press Done.'}</p><p class="pass">${words.map((w,i)=>`<button data-cm="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="cfin">Done</button></div>`;return}
   renderResult()}
 function finishCheck(){const c=ck,words=PAGES[c.pl].split(' '),n=words.length,p=place(),acc=1-c.miss.size/n,wpm=Math.round((n-c.miss.size)/Math.max(c.secs,1)*60);
   const sndOk=c.sr.filter(Boolean).length;let level=p===0?0:Math.min(p,3);if(p>0&&p<4&&acc<.9)level=c.pl;
@@ -345,6 +346,27 @@ function renderResult(){const d=st.diag;if(!d){ck.step='intro';renderCheck();ret
   <div class="ctl" style="justify-content:flex-start"><button class="btn go" id="cplan">Start my plan</button>${slow?'<button class="btn" id="cset">Use easier-to-read settings</button>':''}<button class="btn" id="cagain">Check again</button></div>
   <p class="hint">This check is a quick guide, not a formal assessment. If reading stays hard after a few weeks of practice, a teacher or reading specialist can test further.</p></div>`}
 let tick=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
+const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+function micOpts(){const c=ck;if(!canRec&&!SR)return '';if(framed)return '<p class="hint">Recording and auto-marking work when the app is opened from its own website: araya-holdings.github.io/sound-it-out</p>';
+  return `<div style="text-align:left;display:grid;gap:10px;max-width:52ch">${canRec?`<label style="font-weight:600"><input type="checkbox" id="crec" ${c.recOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Record the reading so it can be played back</label>`:''}${SR?`<label style="font-weight:600"><input type="checkbox" id="cauto" ${c.autoOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Auto-mark the page with speech recognition</label><p class="hint">Auto-marking sends the audio to the browser's speech service (Google, in Chrome) to turn it into text. A helper should still check the marks.</p>`:''}</div>`}
+async function startMic(){const c=ck;c.heard=[];c.live=true;
+  if(c.recOn){try{c.stream=await navigator.mediaDevices.getUserMedia({audio:true});c.chunks=[];c.rec=new MediaRecorder(c.stream);c.rec.ondataavailable=e=>{if(e.data.size)c.chunks.push(e.data)};c.rec.start()}
+    catch(e){c.recOn=false;c.micErr='The microphone could not be used here, so nothing was recorded. Open the app from its own website and allow the microphone.'}}
+  if(c.autoOn&&SR){try{const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
+    r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)c.heard.push(...e.results[i][0].transcript.toLowerCase().split(/\s+/).map(clean).filter(Boolean))};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){c.autoOn=false;c.micErr='Speech recognition was blocked, so please mark the page by hand.'}};
+    r.onend=()=>{if(c.live&&c.autoOn){try{r.start()}catch(_){}}};c.sr=r;r.start()}catch(e){c.autoOn=false}}}
+function stopMic(done){const c=ck;c.live=false;let wait=0;
+  if(c.rec&&c.rec.state!=='inactive'){wait++;c.rec.onstop=()=>{c.audio=URL.createObjectURL(new Blob(c.chunks,{type:c.rec.mimeType||'audio/webm'}));c.stream.getTracks().forEach(t=>t.stop());fin()};c.rec.stop()}
+  if(c.sr){try{c.sr.stop()}catch(_){}}
+  let left=wait;function fin(){if(--left<=0)setTimeout(done,c.sr?900:0)}if(!wait){left=1;fin()}}
+function autoMark(){const c=ck,P=PAGES[c.pl].split(' ').map(w=>clean(w).toLowerCase()),H=c.heard||[];if(!c.autoOn||!H.length)return;
+  const n=P.length,m=H.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=P[i]===H[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const hit=new Set();let i=0,j=0;while(i<n&&j<m){if(P[i]===H[j]){hit.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  c.miss=new Set(P.map((_,k)=>k).filter(k=>!hit.has(k)));c.auto=true}
 function checkClick(b){const c=ck,d=b.dataset;
   if(d.ca!=null){if(c.step==='snd'){c.sr[c.i]=d.ca===c.snd[c.i].a;if(++c.i>=c.snd.length){c.step='word';c.i=0}}
     else if(c.step==='word'){c.wr[c.i]=d.ca===c.words[c.i].a;if(++c.i>=c.words.length){c.step='page';c.i=0}}
@@ -353,8 +375,8 @@ function checkClick(b){const c=ck,d=b.dataset;
   if(d.cs){const i=SOUNDS.findIndex(x=>x[0]===d.cs);const w=SOUNDS[i][1];sayQueue([{t:SND[d.cs],gap:350},{t:w}]);return true}
   if(d.hw){say(d.hw,st.set.rate*.8);return true}
   const a={cstart:()=>{newCheck();ck.step='snd';renderCheck();say(SND[ck.snd[0].a])},cshow:()=>{ck.step='done';renderCheck()},csay:()=>say(SND[c.snd[c.i].a]),
-    cgo:()=>{c.t0=Date.now();renderCheck();clearInterval(tick);tick=setInterval(()=>{const e=$('ctime');if(!e){clearInterval(tick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
-    cdone:()=>{clearInterval(tick);c.secs=(Date.now()-c.t0)/1000;c.step='mark';renderCheck()},
+    cgo:async()=>{if(c.recOn||c.autoOn)await startMic();c.t0=Date.now();renderCheck();clearInterval(tick);tick=setInterval(()=>{const e=$('ctime');if(!e){clearInterval(tick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
+    cdone:()=>{clearInterval(tick);c.secs=(Date.now()-c.t0)/1000;b.disabled=true;b.textContent='One moment';stopMic(()=>{autoMark();c.step='mark';renderCheck()})},
     cfin:()=>{finishCheck();save();renderHead();renderCheck()},
     cplan:()=>{st.tab=st.diag.snd<7?'sounds':'blend';st.bi=0;st.ri=0;quiz=null;render()},
     cset:()=>{Object.assign(st.set,{size:Math.max(st.set.size,36),ls:Math.max(st.set.ls,8),lh:Math.max(st.set.lh,19),ruler:true,rate:Math.min(st.set.rate,.7)});applySet();save();b.textContent='Settings applied';b.disabled=true},
@@ -396,6 +418,7 @@ num('ssize','size',Number);num('sls','ls',Number);num('slh','lh',Number);num('sr
 $('sfont').addEventListener('change',e=>{st.set.font=e.target.value;applySet();save()});
 $('svoice').addEventListener('change',e=>{st.set.voice=e.target.value;save();say('Hello! Let us read.')});
 $('sruler').addEventListener('change',e=>{st.set.ruler=e.target.checked;applySet();save()});
+$('cbox').addEventListener('change',e=>{if(!ck)return;if(e.target.id==='crec')ck.recOn=e.target.checked;if(e.target.id==='cauto')ck.autoOn=e.target.checked});
 $('rsent').addEventListener('pointermove',e=>{if(!st.set.ruler)return;const r=$('rsent').getBoundingClientRect(),ru=$('ruler');if(ru)ru.style.top=(e.clientY-r.top)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden){$('panel').hidden=true;$('gear').focus()}});
 
