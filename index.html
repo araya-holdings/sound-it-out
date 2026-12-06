@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound It Out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: warm, calm, encouraging, never babyish
+   IDEA a magnetic letter board: coloured letter tiles you tap, slide together and hear
+   PICTURE the live tile board in each activity, drawn large (letters, word, picture)
+   COLOUR tinted reading ground (yellow default, switchable), deep blue header field, coral vowels, gold vowel teams, plum digraphs
+   TYPE Lexend for the interface, Andika (or chosen font) for everything the learner reads
+   LAYOUT header band with level and tabs; activity board on top; on phone: title, board, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff3c4,#1a1d29);--ink:light-dark(#1d2540,#f4eedb);--card:light-dark(#fffdf5,#262a3a);--line:light-dark(#e3d39a,#3b4058);--muted:light-dark(#545a70,#bdb9aa);--blue:#2f6fdb;--deep:light-dark(#1f4fae,#16244a);--coral:#e4513b;--gold:#f2b53b;--plum:#7a4cc2;--ok:#17865c;--rf:'Andika',sans-serif;--rs:30px;--ls:.04em;--lh:1.7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-tint=cream]{--bg:light-dark(#fbf3e4,#1d1b22)}
+body[data-tint=blue]{--bg:light-dark(#dcebff,#161e2e)}
+body[data-tint=green]{--bg:light-dark(#dff3df,#16221c)}
+body[data-tint=peach]{--bg:light-dark(#ffe3d3,#241a1a)}
+body[data-tint=white]{--bg:light-dark(#ffffff,#15161c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Lexend',system-ui,sans-serif;overflow-x:clip;min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--deep);color:#fff;padding-top:18px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 auto 0 0;font-weight:700}
+.lv{display:flex;gap:6px;flex-wrap:wrap}
+.lv button{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:600}
+.lv button[aria-pressed=true]{background:#fff;color:#1f4fae;border-color:#fff}
+.gear{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--gold);color:#1d2540;font-weight:700}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:14px auto 0;scrollbar-width:none}
+nav button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:14px 14px 0 0;background:#ffffff1f;color:#fff;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+section[hidden]{display:none}
+.split{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,32px)}
+.board{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.pic{font-size:clamp(72px,12vw,120px);line-height:1}
+.hint{color:var(--muted);font-size:15px;margin:0}
+.rd{font-family:var(--rf);letter-spacing:var(--ls);line-height:var(--lh)}
+.tile{--c:var(--blue);display:inline-grid;place-items:center;min-width:56px;height:64px;padding:0 10px;border-radius:14px;border:0;background:var(--c);color:#fff;font-family:var(--rf);font-size:34px;font-weight:700;box-shadow:inset 0 -6px 0 #0003,inset 0 2px 0 #fff5,0 4px 0 #0002;transition:transform .15s}
+.tile:active{transform:translateY(2px)}
+.tile.v{--c:var(--coral)}.tile.t{--c:var(--gold);color:#1d2540}.tile.d{--c:var(--plum)}
+.tile.on{outline:4px solid var(--ink);outline-offset:3px}
+.tile.big{min-width:clamp(64px,14vw,104px);height:clamp(76px,16vw,120px);font-size:clamp(40px,8vw,68px);border-radius:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,3vw,28px);transition:gap .5s ease}
+.row.joined{gap:3px}
+.word{font-size:calc(var(--rs) * 1.4);font-weight:700;margin:0}
+.word b{color:var(--coral)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.count{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.chunks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.chunk{font-family:var(--rf);font-size:calc(var(--rs) * 1.5);font-weight:700;letter-spacing:var(--ls);padding:6px 16px;border-radius:16px;border:0;color:#fff;background:var(--blue);transition:transform .2s}
+.chunk:nth-child(even){background:var(--coral)}
+.chunk.on{transform:translateY(-8px) scale(1.06)}
+.claps{display:flex;gap:8px}.claps i{width:18px;height:18px;border-radius:50%;background:var(--line)}.claps i.on{background:var(--gold)}
+.sent{position:relative;font-size:var(--rs);margin:0;text-align:left;width:100%}
+.sent button{font:inherit;letter-spacing:inherit;border:0;background:none;padding:2px 4px;margin:0 2px;border-radius:8px}
+.sent button.on{background:var(--gold);color:#1d2540}
+.ruler{position:absolute;left:-12px;right:-12px;height:calc(var(--rs) * 1.9);background:color-mix(in srgb,var(--gold) 30%,transparent);border-radius:10px;pointer-events:none;display:none;transform:translateY(-50%)}
+.ruled .ruler{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.chips button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.chips button.done::after{content:" ★";color:var(--gold)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;width:100%}
+.opt{min-height:96px;border-radius:20px;border:3px solid var(--line);background:var(--card);font-family:var(--rf);font-size:calc(var(--rs) * 1.2);font-weight:700;letter-spacing:var(--ls)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.wrong{border-color:var(--coral);opacity:.6}
+.speak{width:120px;height:120px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:18px;box-shadow:inset 0 -8px 0 #0003}
+.fb{min-height:1.6em;font-weight:600;font-size:18px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.stat strong{display:block;font-size:clamp(36px,6vw,56px);line-height:1.05;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:12px;margin-top:8px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:12px;align-items:center}
+.bar div{height:18px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok);border-radius:9px}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.learned{display:flex;flex-wrap:wrap;gap:8px}
+.learned span{font-family:var(--rf);padding:4px 12px;border-radius:10px;background:var(--card);border:2px solid var(--line)}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.panel{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:var(--card);color:var(--ink);border-left:2px solid var(--line);padding:22px;overflow-y:auto;z-index:20;box-shadow:-12px 0 32px #0003}
+.panel[hidden]{display:none}
+.panel label{display:block;font-weight:600;margin:18px 0 6px}
+.panel select,.panel input[type=range]{width:100%;font-size:16px}
+.panel select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 10px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--line)}
+.sw button[aria-pressed=true]{border-color:var(--blue);outline:2px solid var(--blue)}
+.prev{margin-top:18px;padding:14px;border-radius:14px;background:var(--bg);font-family:var(--rf);font-size:var(--rs);letter-spacing:var(--ls);line-height:var(--lh)}
+.note{font-size:13px;color:var(--muted);margin-top:24px}
+.pass{font-size:clamp(20px,2.4vw,26px);font-family:var(--rf);letter-spacing:var(--ls);line-height:var(--lh);text-align:left;margin:0;max-width:62ch}
+.pass button{font:inherit;letter-spacing:inherit;border:0;background:none;padding:1px 3px;margin:0 1px;border-radius:6px}
+.pass button.miss{background:var(--coral);color:#fff;text-decoration:line-through}
+.timer{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.res{width:100%;text-align:left;display:grid;gap:18px}
+.res ul{margin:0;padding-left:1.2em}.res li{margin:6px 0}
+.pics .opt{font-size:64px;font-family:inherit}
+.warn{background:var(--coral);color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:16px}
+@media(max-width:600px){.tile{min-width:48px;height:56px;font-size:28px}.speak{width:100px;height:100px}nav button{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-tint="yellow">
+<header class="band">
+  <div class="hrow">
+    <h1>Sound It Out</h1>
+    <div class="lv" id="lv" aria-label="Level"></div>
+    <button class="gear" id="gear" aria-controls="panel">Reading settings</button>
+  </div>
+  <nav id="tabs" role="tablist"></nav>
+</header>
+<main>
+  <div class="warn" id="nospeech" hidden>This browser can't read aloud. Try Chrome, Edge or Safari to hear the sounds.</div>
+
+  <section id="check" hidden>
+    <div class="card board" id="cbox"></div>
+  </section>
+
+  <section id="sounds" class="split">
+    <div class="card board" id="sfocus"></div>
+    <div class="card"><h2>Letter sounds</h2><p class="hint">Tap a tile to hear its sound. Coral tiles are vowels, gold are vowel teams, plum are two letters that make one sound.</p><div class="grid" id="sgrid" style="margin-top:16px"></div></div>
+  </section>
+
+  <section id="blend" hidden>
+    <div class="card board">
+      <div class="count" id="bcount"></div>
+      <div class="pic" id="bpic" aria-hidden="true"></div>
+      <div class="row" id="brow"></div>
+      <p class="word rd" id="bword" style="visibility:hidden"></p>
+      <p class="hint">Tap each tile to hear its sound, then blend them into a word.</p>
+      <div class="ctl"><button class="btn" id="bprev">Back</button><button class="btn go" id="bgo">Blend it</button><button class="btn ok" id="bok">I can read it</button><button class="btn" id="bnext">Next word</button></div>
+    </div>
+  </section>
+
+  <section id="syl" hidden>
+    <div class="card board">
+      <div class="count" id="ycount"></div>
+      <div class="pic" id="ypic" aria-hidden="true"></div>
+      <div class="chunks" id="ychunks"></div>
+      <div class="claps" id="yclaps" aria-label="Number of claps"></div>
+      <p class="hint">Big words are made of small parts. Clap each part, then say the whole word.</p>
+      <div class="ctl"><button class="btn" id="yprev">Back</button><button class="btn go" id="ygo">Clap it</button><button class="btn" id="ynext">Next word</button></div>
+    </div>
+  </section>
+
+  <section id="read" hidden>
+    <div class="card board">
+      <div class="chips" id="rchips"></div>
+      <p class="sent rd" id="rsent"></p>
+      <p class="hint">Tap any word you don't know. Use "Word by word" to follow along.</p>
+      <div class="ctl"><button class="btn go" id="rword">Word by word</button><button class="btn" id="rall">Read smoothly</button><button class="btn ok" id="rok">I read it</button></div>
+    </div>
+  </section>
+
+  <section id="pick" hidden>
+    <div class="card board">
+      <button class="speak" id="pplay">Hear the word</button>
+      <p class="fb" id="pfb" aria-live="polite">Listen, then tap the word you heard.</p>
+      <div class="opts" id="popts"></div>
+      <div class="ctl"><button class="btn" id="pnext">New word</button></div>
+    </div>
+  </section>
+
+  <section id="prog" hidden>
+    <div class="stats" id="pstats"></div>
+    <div class="split" style="margin-top:24px">
+      <div class="card"><h2>Words learned by level</h2><div class="bars" id="pbars"></div></div>
+      <div class="card"><h2>Words you can read</h2><div class="learned" id="plist"></div><div class="ctl" style="justify-content:flex-start;margin-top:20px"><button class="btn" id="preset">Start over</button></div></div>
+    </div>
+  </section>
+  <p class="note">Sounds use your device's built-in voice. Progress is saved in this browser only.</p>
+</main>
+
+<aside class="panel" id="panel" hidden aria-label="Reading settings">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Reading settings</h2><button class="btn" id="pclose">Done</button></div>
+  <label for="sfont">Reading font</label>
+  <select id="sfont"><option value="Andika">Andika (made for new readers)</option><option value="Lexend">Lexend</option><option value="Atkinson Hyperlegible">Atkinson Hyperlegible</option><option value="Comic Sans MS">Comic Sans (if installed)</option></select>
+  <label for="ssize">Text size</label><input type="range" id="ssize" min="22" max="48" step="2">
+  <label for="sls">Space between letters</label><input type="range" id="sls" min="0" max="16" step="1">
+  <label for="slh">Space between lines</label><input type="range" id="slh" min="14" max="24" step="1">
+  <label>Page colour</label><div class="sw" id="stint"></div>
+  <label for="srate">Reading speed</label><input type="range" id="srate" min="0.5" max="1.1" step="0.05">
+  <label for="svoice">Voice</label><select id="svoice"><option value="">Default voice</option></select>
+  <label><input type="checkbox" id="sruler" style="width:20px;height:20px;vertical-align:middle"> Reading ruler on sentences</label>
+  <div class="prev">The big dog ran up the hill.</div>
+</aside>
+
+<script>
+{
+const SOUNDS=[['a','apple','🍎'],['b','ball','⚽'],['c','cat','🐱'],['d','dog','🐶'],['e','egg','🥚'],['f','fish','🐟'],['g','goat','🐐'],['h','hat','🎩'],['i','insect','🐛'],['j','jet','✈️'],['k','kite','🪁'],['l','leaf','🍃'],['m','moon','🌙'],['n','nut','🥜'],['o','octopus','🐙'],['p','pig','🐷'],['q','queen','👑'],['r','rabbit','🐰'],['s','sun','☀️'],['t','tree','🌳'],['u','umbrella','☂️'],['v','van','🚐'],['w','web','🕸️'],['x','box','📦'],['y','yarn','🧶'],['z','zebra','🦓'],['sh','ship','🚢'],['ch','chick','🐤'],['th','thumb','👍'],['ck','duck','🦆'],['ee','bee','🐝'],['oo','boot','👢'],['ai','rain','🌧️'],['oa','boat','⛵']];
+const SND={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fuh',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'luh',m:'mmm',n:'nnn',o:'aw',p:'puh',q:'kwuh',r:'ruh',s:'sss',t:'tuh',u:'uh',v:'vuh',w:'wuh',x:'ks',y:'yuh',z:'zzz',sh:'shh',ch:'chuh',th:'thuh',ck:'kuh',ee:'ee',oo:'oo',ai:'ay',oa:'oh'};
+const CK_SND=['m','s','t','a','i','o','sh','ch','ee','ai'];
+const PAGES=['Sam has a cat. The cat is fat. The cat sat on a mat. Sam has a map. The map is in a bag. The cat ran to the bag. Sam sat and had jam.',
+ 'Ben has a red pen and a dog. The dog is big. It can run in the sun. Ben and the dog got on a bus. The bus did not stop. Ben fed the dog a bun. The dog had a nap on the bed.',
+ 'Chip the chick sat on a ship. A fish swam up to the ship. "Can I fish?" said Chip. A duck went past with a sock. The duck said, "Shush! I can see a fish!" Chip and the duck had lunch in the shop.',
+ 'A goat in a red coat sat in a boat. The rain fell on the sea. A snail sat on the boat too. "I see the moon," said the goat. The snail had wet feet. The goat and the snail went to sleep under a tree.'];
+const LEVELS=[
+ {name:'Level 1',sub:'Short a',words:[['c,a,t','🐱'],['m,a,p','🗺️'],['h,a,t','🎩'],['p,a,n','🍳'],['b,a,g','👜'],['r,a,t','🐀'],['v,a,n','🚐'],['j,a,m','🍯']],
+  sents:['Sam has a cat.','The cat sat on a map.','A rat ran to the van.']},
+ {name:'Level 2',sub:'All short vowels',words:[['p,e,n','🖊️'],['b,e,d','🛏️'],['w,e,b','🕸️'],['p,i,g','🐷'],['d,o,g','🐶'],['f,o,x','🦊'],['s,u,n','☀️'],['b,u,s','🚌'],['c,u,p','☕']],
+  sents:['The dog is in the sun.','Ben has a red pen.','A pig got on the bus.']},
+ {name:'Level 3',sub:'sh ch th ck',words:[['sh,i,p','🚢'],['f,i,sh','🐟'],['ch,i,p','🍟'],['ch,i,ck','🐤'],['b,a,th','🛁'],['d,u,ck','🦆'],['sh,o,p','🏪'],['s,o,ck','🧦']],
+  sents:['The fish is in the dish.','A duck sat on the ship.','Chip the chick can run.']},
+ {name:'Level 4',sub:'Vowel teams',words:[['r,ai,n','🌧️'],['b,oa,t','⛵'],['t,r,ee','🌳'],['m,oo,n','🌙'],['f,ee,t','🦶'],['c,oa,t','🧥'],['s,n,ai,l','🐌'],['g,oa,t','🐐']],
+  sents:['The goat has a coat.','A snail sat in the rain.','I see the moon from the boat.']}
+].map(l=>({...l,words:l.words.map(([s,p])=>({parts:s.split(','),w:s.split(',').join(''),pic:p}))}));
+const SYL=[[['rab','bit'],'🐰'],[['bas','ket'],'🧺'],[['pen','cil'],'✏️'],[['sun','set'],'🌅'],[['pic','nic'],'🧺'],[['ba','na','na'],'🍌'],[['but','ter','fly'],'🦋'],[['di','no','saur'],'🦕'],[['el','e','phant'],'🐘'],[['hel','i','cop','ter'],'🚁']];
+const TINTS=[['yellow','#fff3c4'],['cream','#fbf3e4'],['blue','#dcebff'],['green','#dff3df'],['peach','#ffe3d3'],['white','#ffffff']];
+const TABS=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['pick','Listen and pick'],['prog','My progress']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kind=g=>g.length>1?(/[aeiou]/.test(g)?'t':'d'):('aeiou'.includes(g)?'v':'');
+const $=id=>document.getElementById(id);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const DEF={level:0,tab:'check',diag:null,learned:{},read:{},stars:0,days:[],si:0,bi:0,yi:0,ri:0,set:{font:'Andika',size:30,ls:4,lh:17,tint:'yellow',rate:.8,voice:'',ruler:false}};
+let st;
+const KEY='sound-it-out-v1';
+function load(seed){let s=seed&&seed.set?seed:null;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){s=null}}
+  s=Object.assign({},DEF,s||{});s.set=Object.assign({},DEF.set,s.set||{});return s}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+/* ---------- speech ---------- */
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  $('svoice').innerHTML='<option value="">Default voice</option>'+voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');$('svoice').value=st.set.voice}
+function utter(text,rate){const u=new SpeechSynthesisUtterance(text);u.rate=rate||st.set.rate;u.lang='en-US';const v=voices.find(v=>v.name===st.set.voice);if(v){u.voice=v;u.lang=v.lang}return u}
+function say(text,rate){if(!synth)return;synth.cancel();synth.speak(utter(text,rate))}
+function sayQueue(items,each,done){if(!synth){done&&done();return}synth.cancel();let i=0;
+  const next=()=>{if(i>=items.length){done&&done();return}const it=items[i];each&&each(i);const u=utter(it.t,it.r);u.onend=()=>{i++;setTimeout(next,it.gap||120)};u.onerror=u.onend;synth.speak(u)};next()}
+
+/* ---------- settings ---------- */
+function applySet(){const s=st.set,r=document.documentElement.style;
+  r.setProperty('--rf',`'${s.font}',sans-serif`);r.setProperty('--rs',s.size+'px');r.setProperty('--ls',(s.ls/100)+'em');r.setProperty('--lh',s.lh/10);
+  document.body.dataset.tint=s.tint;$('sfont').value=s.font;$('ssize').value=s.size;$('sls').value=s.ls;$('slh').value=s.lh;$('srate').value=s.rate;$('sruler').checked=s.ruler;
+  $('stint').innerHTML=TINTS.map(([n,c])=>`<button aria-label="${n}" aria-pressed="${n===s.tint}" data-t="${n}" style="background:${c}"></button>`).join('');
+  $('rsent').classList.toggle('ruled',s.ruler)}
+
+/* ---------- progress ---------- */
+function earn(n){st.stars+=n;const t=todayStr();if(!st.days.includes(t))st.days.push(t);save()}
+function streak(){const set=new Set(st.days);let d=new Date(),n=0;const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  if(!set.has(f(d)))d.setDate(d.getDate()-1);while(set.has(f(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ---------- header ---------- */
+function renderHead(){$('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===st.level}" title="${l.sub}">${l.name}</button>`).join('');
+  $('tabs').innerHTML=TABS.map(([id,n])=>`<button role="tab" data-tab="${id}" aria-selected="${id===st.tab}">${n}</button>`).join('');
+  TABS.forEach(([id])=>{$(id).hidden=id!==st.tab})}
+
+/* ---------- sounds ---------- */
+function renderSounds(){const [g,w,p]=SOUNDS[st.si];const at=w.indexOf(g);
+  const hw=at<0?esc(w):esc(w.slice(0,at))+'<b>'+esc(g)+'</b>'+esc(w.slice(at+g.length));
+  $('sfocus').innerHTML=`<div class="pic" aria-hidden="true">${p}</div><button class="tile big ${kind(g)}" id="sbig">${esc(g)}</button><p class="word rd">${hw}</p><p class="hint">"${esc(g)}" as in ${esc(w)}</p><div class="ctl"><button class="btn go" id="shear">Hear it</button><button class="btn" id="snext">Next sound</button></div>`;
+  $('sgrid').innerHTML=SOUNDS.map(([g],i)=>`<button class="tile ${kind(g)}${i===st.si?' on':''}" data-si="${i}">${esc(g)}</button>`).join('')}
+function hearSound(){const [g,w]=SOUNDS[st.si];sayQueue([{t:SND[g],r:st.set.rate*.85,gap:350},{t:w}])}
+
+/* ---------- blend ---------- */
+const lvl=()=>LEVELS[st.level];
+function renderBlend(){const ws=lvl().words;st.bi%=ws.length;const w=ws[st.bi];
+  $('bcount').textContent=`${lvl().name}: word ${st.bi+1} of ${ws.length}`;$('bpic').textContent=w.pic;$('bpic').style.visibility='hidden';
+  $('brow').className='row';$('brow').innerHTML=w.parts.map((g,i)=>`<button class="tile big ${kind(g)}" data-bp="${i}">${esc(g)}</button>`).join('');
+  $('bword').textContent=w.w;$('bword').style.visibility='hidden';$('bok').disabled=!!st.learned[w.w];$('bok').textContent=st.learned[w.w]?'Learned':'I can read it'}
+function blendIt(){const w=lvl().words[st.bi],tiles=[...$('brow').children];
+  sayQueue([...w.parts.map(g=>({t:SND[g],r:st.set.rate*.8,gap:300})),{t:w.w,r:st.set.rate*.7,gap:200},{t:w.w}],i=>{
+    tiles.forEach((t,j)=>t.classList.toggle('on',j===i));
+    if(i===w.parts.length){$('brow').classList.add('joined');tiles.forEach(t=>t.classList.add('on'))}
+  },()=>{tiles.forEach(t=>t.classList.remove('on'));$('bword').style.visibility='visible';$('bpic').style.visibility='visible'})}
+
+/* ---------- syllables ---------- */
+function renderSyl(){const [parts,p]=SYL[st.yi];$('ycount').textContent=`Word ${st.yi+1} of ${SYL.length}`;$('ypic').textContent=p;
+  $('ychunks').innerHTML=parts.map((c,i)=>`<button class="chunk" data-yc="${i}">${esc(c)}</button>`).join('');
+  $('yclaps').innerHTML=parts.map(()=>'<i></i>').join('')}
+function clapIt(){const [parts]=SYL[st.yi],ch=[...$('ychunks').children],cl=[...$('yclaps').children];
+  sayQueue([...parts.map(c=>({t:c,r:st.set.rate*.8,gap:350})),{t:parts.join('')}],i=>{
+    ch.forEach((c,j)=>c.classList.toggle('on',j===i));if(cl[i])cl[i].classList.add('on');if(i===parts.length)ch.forEach(c=>c.classList.add('on'))
+  },()=>{ch.forEach(c=>c.classList.remove('on'));const w=parts.join('');if(!st.learned[w]){st.learned[w]=true;earn(1)}})}
+
+/* ---------- read ---------- */
+function renderRead(){const ss=lvl().sents;st.ri%=ss.length;
+  $('rchips').innerHTML=ss.map((s,i)=>`<button data-ri="${i}" aria-pressed="${i===st.ri}" class="${st.read[s]?'done':''}">Sentence ${i+1}</button>`).join('');
+  const words=ss[st.ri].split(' ');$('rsent').innerHTML='<span class="ruler" id="ruler"></span>'+words.map((w,i)=>`<button data-rw="${i}">${esc(w)}</button>`).join(' ');
+  const done=!!st.read[ss[st.ri]];$('rok').disabled=done;$('rok').textContent=done?'Read it':'I read it'}
+const clean=w=>w.replace(/[^A-Za-z']/g,'');
+function hl(i){[...$('rsent').querySelectorAll('[data-rw]')].forEach((b,j)=>b.classList.toggle('on',j===i))}
+function readWords(){const words=lvl().sents[st.ri].split(' ');sayQueue(words.map(w=>({t:clean(w),gap:250})),hl,()=>hl(-1))}
+function readAll(){if(!synth)return;const s=lvl().sents[st.ri],words=s.split(' ');let starts=[],p=0;words.forEach(w=>{starts.push(p);p+=w.length+1});
+  synth.cancel();const u=utter(s);u.onboundary=e=>{if(e.name&&e.name!=='word')return;let k=0;starts.forEach((v,i)=>{if(e.charIndex>=v)k=i});hl(k)};u.onend=()=>hl(-1);synth.speak(u)}
+
+/* ---------- listen and pick ---------- */
+let quiz=null;
+function newQuiz(){const ws=lvl().words.slice().sort(()=>Math.random()-.5),ans=ws[0];
+  quiz={ans:ans.w,opts:ws.slice(0,3).map(w=>w.w).sort(()=>Math.random()-.5),done:false};
+  $('popts').innerHTML=quiz.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+  $('pfb').textContent='Listen, then tap the word you heard.'}
+function pickIt(b){if(!quiz||quiz.done)return;const o=b.dataset.o;
+  if(o===quiz.ans){quiz.done=true;b.classList.add('right');$('pfb').textContent=`Yes! That says "${o}".`;earn(1);say('Yes! '+o)}
+  else{b.classList.add('wrong');$('pfb').textContent='Not that one. Listen again.';say(quiz.ans)}}
+
+/* ---------- reading check ---------- */
+let ck=null;const shuf=a=>a.slice().sort(()=>Math.random()-.5);
+function newCheck(){const g=SOUNDS.map(x=>x[0]);
+  const snd=CK_SND.map(a=>({a,o:shuf([a,...shuf(g.filter(x=>x!==a&&x.length===a.length)).slice(0,3)])}));
+  const words=LEVELS.flatMap((l,li)=>[0,3,6].map(k=>{const w=l.words[k];return {li,a:w.w,o:shuf([w,...shuf(l.words.filter(x=>x!==w)).slice(0,2)]).map(x=>({w:x.w,pic:x.pic}))}}));
+  ck={step:'intro',i:0,snd,words,sr:[],wr:[],t0:0,secs:0,miss:new Set()}}
+function place(){const ok=LEVELS.map((_,li)=>ck.wr.filter((r,i)=>ck.words[i].li===li&&r).length>=2);let p=0;while(p<4&&ok[p])p++;return p}
+function renderCheck(){if(!ck)newCheck();const c=ck,box=$('cbox');
+  if(c.step==='intro'){box.innerHTML=`<h2 style="font-size:32px">Let's find the best place to start</h2><p class="hint" style="max-width:52ch;font-size:17px">This check takes about 5 minutes and has 3 parts: letter sounds, single words, and a short page to read out loud. A grown-up can sit beside the reader to help mark the page. There are no wrong answers here, only a starting point.</p>${st.diag?`<p class="hint">Last check: ${esc(st.diag.date)}, starting point ${esc(LEVELS[st.diag.level].name)}.</p>`:''}<div class="ctl"><button class="btn go" id="cstart">Start the check</button>${st.diag?'<button class="btn" id="cshow">See last results</button>':''}</div>`;return}
+  if(c.step==='snd'){const it=c.snd[c.i];box.innerHTML=`<div class="count">Part 1 of 3: sounds. ${c.i+1} of ${c.snd.length}</div><button class="speak" id="csay">Hear the sound</button><p class="fb">Which tile makes that sound?</p><div class="row">${it.o.map(g=>`<button class="tile big ${kind(g)}" data-ca="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
+  if(c.step==='word'){const it=c.words[c.i];box.innerHTML=`<div class="count">Part 2 of 3: words. ${c.i+1} of ${c.words.length}</div><p class="word rd" style="font-size:calc(var(--rs) * 2)">${esc(it.a)}</p><p class="fb">Read the word, then tap its picture.</p><div class="opts pics">${it.o.map(o=>`<button class="opt" data-ca="${esc(o.w)}" aria-label="picture choice">${o.pic}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
+  const pl=Math.max(0,Math.min(place(),4)-1),words=PAGES[pl].split(' ');c.pl=pl;
+  if(c.step==='page'){box.innerHTML=`<div class="count">Part 3 of 3: read a page (${esc(LEVELS[pl].name)})</div>${c.t0?`<div class="timer" id="ctime">0:00</div><p class="pass">${esc(PAGES[pl])}</p><div class="ctl"><button class="btn ok" id="cdone">I've finished</button></div>`:`<p class="hint" style="max-width:50ch;font-size:17px">Read the page out loud at your own pace. The page appears when you press Start, and a timer runs while you read.</p><div class="ctl"><button class="btn go" id="cgo">Start reading</button></div>`}`;return}
+  if(c.step==='mark'){box.innerHTML=`<h2>Which words were tricky?</h2><p class="hint" style="max-width:56ch">Tap every word that was missed, misread, or needed help. Tap again to undo. If every word was right, just press Done.</p><p class="pass">${words.map((w,i)=>`<button data-cm="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="cfin">Done</button></div>`;return}
+  renderResult()}
+function finishCheck(){const c=ck,words=PAGES[c.pl].split(' '),n=words.length,p=place(),acc=1-c.miss.size/n,wpm=Math.round((n-c.miss.size)/Math.max(c.secs,1)*60);
+  const sndOk=c.sr.filter(Boolean).length;let level=p===0?0:Math.min(p,3);if(p>0&&p<4&&acc<.9)level=c.pl;
+  st.diag={date:todayStr(),snd:sndOk,sndN:c.snd.length,words:c.wr.filter(Boolean).length,wordsN:c.words.length,acc:Math.round(acc*100),wpm,secs:Math.round(c.secs),passed:p,level,
+    missedSnd:c.snd.filter((it,i)=>!c.sr[i]).map(it=>it.a),hard:[...new Set([...c.miss].map(i=>clean(words[i]).toLowerCase()).filter(Boolean))]};
+  st.level=level;c.step='done';earn(3)}
+function renderResult(){const d=st.diag;if(!d){ck.step='intro';renderCheck();return}const L=LEVELS[d.level],slow=d.wpm<30||d.acc<90,pre=d.snd<7;
+  const plan=[];
+  if(pre)plan.push(`Start each session with <b>Sounds</b> for 5 minutes. Practise the sounds below until they come quickly.`);
+  plan.push(`Practise <b>Blend words</b> at <b>${esc(L.name)}</b> (${esc(L.sub)}). Tap each tile, then blend. Aim to read every word without the tiles.`);
+  if(d.passed>=4&&d.acc>=90)plan.push(`All four levels went well. Keep reading short real books out loud, and use <b>Syllables</b> for longer words.`);
+  plan.push(`Read the <b>${esc(L.name)}</b> sentences in <b>Read</b>: first "Word by word", then read it alone, then press "I read it".`);
+  if(d.acc<90)plan.push(`Accuracy on the page was ${d.acc}%. Below 90% reading gets frustrating, so stay at this level and re-read the same sentences until they feel easy.`);
+  if(d.wpm<30)plan.push(`Reading speed was ${d.wpm} words a minute. Re-reading the same short text 3 times builds speed. Bigger text and the reading ruler can help.`);
+  else plan.push(`Reading speed was ${d.wpm} correct words a minute. Keep going with daily practice of 10 to 15 minutes.`);
+  if(d.hard.length)plan.push(`Tap the tricky words below to hear them, then try reading them again.`);
+  $('cbox').innerHTML=`<div class="res"><div><div class="count">Reading check, ${esc(d.date)}</div><h2 style="font-size:clamp(28px,4vw,40px);line-height:1.1">Starting point: ${esc(L.name)}, ${esc(L.sub.toLowerCase())}</h2></div>
+  <div class="stats"><div class="stat"><strong>${d.snd}/${d.sndN}</strong>sounds known</div><div class="stat"><strong>${d.words}/${d.wordsN}</strong>words read</div><div class="stat"><strong>${d.acc}%</strong>page accuracy</div><div class="stat"><strong>${d.wpm}</strong>correct words a minute</div></div>
+  <div><h2>Your help plan</h2><ul>${plan.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  ${d.missedSnd.length?`<div><h2>Sounds to practise</h2><div class="row" style="justify-content:flex-start">${d.missedSnd.map(g=>`<button class="tile ${kind(g)}" data-cs="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>`:''}
+  ${d.hard.length?`<div><h2>Tricky words</h2><div class="chips" style="justify-content:flex-start">${d.hard.map(w=>`<button data-hw="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`:''}
+  <div class="ctl" style="justify-content:flex-start"><button class="btn go" id="cplan">Start my plan</button>${slow?'<button class="btn" id="cset">Use easier-to-read settings</button>':''}<button class="btn" id="cagain">Check again</button></div>
+  <p class="hint">This check is a quick guide, not a formal assessment. If reading stays hard after a few weeks of practice, a teacher or reading specialist can test further.</p></div>`}
+let tick=null;
+function checkClick(b){const c=ck,d=b.dataset;
+  if(d.ca!=null){if(c.step==='snd'){c.sr[c.i]=d.ca===c.snd[c.i].a;if(++c.i>=c.snd.length){c.step='word';c.i=0}}
+    else if(c.step==='word'){c.wr[c.i]=d.ca===c.words[c.i].a;if(++c.i>=c.words.length){c.step='page';c.i=0}}
+    renderCheck();if(c.step==='snd')say(SND[c.snd[c.i].a]);return true}
+  if(d.cm!=null){const i=+d.cm;c.miss.has(i)?c.miss.delete(i):c.miss.add(i);b.classList.toggle('miss');return true}
+  if(d.cs){const i=SOUNDS.findIndex(x=>x[0]===d.cs);const w=SOUNDS[i][1];sayQueue([{t:SND[d.cs],gap:350},{t:w}]);return true}
+  if(d.hw){say(d.hw,st.set.rate*.8);return true}
+  const a={cstart:()=>{newCheck();ck.step='snd';renderCheck();say(SND[ck.snd[0].a])},cshow:()=>{ck.step='done';renderCheck()},csay:()=>say(SND[c.snd[c.i].a]),
+    cgo:()=>{c.t0=Date.now();renderCheck();clearInterval(tick);tick=setInterval(()=>{const e=$('ctime');if(!e){clearInterval(tick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
+    cdone:()=>{clearInterval(tick);c.secs=(Date.now()-c.t0)/1000;c.step='mark';renderCheck()},
+    cfin:()=>{finishCheck();save();renderHead();renderCheck()},
+    cplan:()=>{st.tab=st.diag.snd<7?'sounds':'blend';st.bi=0;st.ri=0;quiz=null;render()},
+    cset:()=>{Object.assign(st.set,{size:Math.max(st.set.size,36),ls:Math.max(st.set.ls,8),lh:Math.max(st.set.lh,19),ruler:true,rate:Math.min(st.set.rate,.7)});applySet();save();b.textContent='Settings applied';b.disabled=true},
+    cagain:()=>{newCheck();ck.step='intro';renderCheck()}};
+  if(a[b.id]){a[b.id]();return true}return false}
+
+/* ---------- progress ---------- */
+function renderProg(){const all=LEVELS.flatMap(l=>l.words.map(w=>w.w));const n=all.filter(w=>st.learned[w]).length;
+  $('pstats').innerHTML=`<div class="stat"><strong>${st.stars}</strong>stars earned</div><div class="stat"><strong>${n}</strong>of ${all.length} words learned</div><div class="stat"><strong>${Object.keys(st.read).length}</strong>sentences read</div><div class="stat"><strong>${streak()}</strong>${streak()===1?'day':'days'} in a row</div>`+(st.diag?`<div class="stat"><strong>${esc(LEVELS[st.diag.level].name.replace('Level ','L'))}</strong>starting point from check on ${esc(st.diag.date)}</div>`:'');
+  $('pbars').innerHTML=LEVELS.map(l=>{const k=l.words.filter(w=>st.learned[w.w]).length,pc=Math.round(k/l.words.length*100);
+    return `<div class="bar"><b style="font-weight:600">${l.name}</b><div><span style="width:${pc}%"></span></div><em>${k} / ${l.words.length}</em></div>`}).join('');
+  const ls=Object.keys(st.learned);$('plist').innerHTML=ls.length?ls.map(w=>`<span>${esc(w)}</span>`).join(''):'<p class="hint">Words you blend and mark as read will show up here.</p>'}
+
+function render(){renderHead();({check:renderCheck,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(st.tab==='check'&&b.closest('#cbox')&&checkClick(b))return;
+  if(d.l!=null){st.level=+d.l;st.bi=0;st.ri=0;quiz=null;render();return}
+  if(d.tab){if(synth)synth.cancel();st.tab=d.tab;render();return}
+  if(d.si!=null){st.si=+d.si;renderSounds();hearSound();save();return}
+  if(d.bp!=null){const g=lvl().words[st.bi].parts[+d.bp];say(SND[g],st.set.rate*.8);return}
+  if(d.yc!=null){say(SYL[st.yi][0][+d.yc]);return}
+  if(d.ri!=null){st.ri=+d.ri;renderRead();save();return}
+  if(d.rw!=null){const w=lvl().sents[st.ri].split(' ')[+d.rw];hl(+d.rw);say(clean(w));return}
+  if(d.o!=null){pickIt(b);return}
+  if(d.t){st.set.tint=d.t;applySet();save();return}
+  const act={sbig:hearSound,shear:hearSound,snext:()=>{st.si=(st.si+1)%SOUNDS.length;renderSounds();hearSound();save()},
+    bgo:blendIt,bnext:()=>{st.bi++;renderBlend();save()},bprev:()=>{st.bi=(st.bi-1+lvl().words.length)%lvl().words.length;renderBlend();save()},
+    bok:()=>{const w=lvl().words[st.bi].w;st.learned[w]=true;earn(1);say('Great reading! '+w);renderBlend()},
+    ygo:clapIt,ynext:()=>{st.yi=(st.yi+1)%SYL.length;renderSyl();save()},yprev:()=>{st.yi=(st.yi-1+SYL.length)%SYL.length;renderSyl();save()},
+    rword:readWords,rall:readAll,rok:()=>{st.read[lvl().sents[st.ri]]=true;earn(2);say('Well done!');renderRead()},
+    pplay:()=>{if(!quiz)newQuiz();say(quiz.ans)},pnext:()=>{newQuiz();say(quiz.ans)},
+    gear:()=>{$('panel').hidden=false;$('pclose').focus()},pclose:()=>{$('panel').hidden=true;$('gear').focus()},
+    preset:()=>{if(b.dataset.arm){st=load({...DEF,set:st.set,learned:{},read:{},days:[]});quiz=null;render()}else{b.dataset.arm='1';b.textContent='Tap again to erase progress';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Start over'}},4000)}}};
+  if(act[b.id])act[b.id]()});
+const num=(id,k,f)=>$(id).addEventListener('input',e=>{st.set[k]=f(e.target.value);applySet();save()});
+num('ssize','size',Number);num('sls','ls',Number);num('slh','lh',Number);num('srate','rate',Number);
+$('sfont').addEventListener('change',e=>{st.set.font=e.target.value;applySet();save()});
+$('svoice').addEventListener('change',e=>{st.set.voice=e.target.value;save();say('Hello! Let us read.')});
+$('sruler').addEventListener('change',e=>{st.set.ruler=e.target.checked;applySet();save()});
+$('rsent').addEventListener('pointermove',e=>{if(!st.set.ruler)return;const r=$('rsent').getBoundingClientRect(),ru=$('ruler');if(ru)ru.style.top=(e.clientY-r.top)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden){$('panel').hidden=true;$('gear').focus()}});
+
+function start(seed){st=load(seed);if(!st.diag)st.tab='check';if(!synth)$('nospeech').hidden=false;else{loadVoices();synth.onvoiceschanged=loadVoices}applySet();render()}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
