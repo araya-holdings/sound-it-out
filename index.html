@@ -286,6 +286,7 @@ let st;
 const KEY='sound-it-out-v1',PKEY='sound-it-out-students';
 let prof;try{prof=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){prof=null}
 if(!prof||!prof.list||!prof.list.length)prof={list:[{id:'s1',name:'Student 1',track:'core'}],cur:'s1'};
+if(!prof.list.some(x=>x.id==='s2')&&!prof.list.some(x=>x.track==='adv'))prof.list.push({id:'s2',name:'Student 2',track:'adv'});
 const curProf=()=>prof.list.find(x=>x.id===prof.cur)||prof.list[0];
 const track=()=>curProf().track==='adv'?'adv':'core';
 const skey=()=>curProf().id==='s1'?KEY:KEY+'-'+curProf().id;
@@ -320,7 +321,7 @@ function renderHead(){$('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}"
   const T=tabs();if(!T.some(t=>t[0]===st.tab))st.tab=T[0][0];
   $('tabs').innerHTML=T.map(([id,n])=>`<button role="tab" data-tab="${id}" aria-selected="${id===st.tab}">${n}</button>`).join('');
   TABS_ALL.forEach(([id])=>{$(id).hidden=id!==st.tab});$('lv').hidden=track()==='adv';
-  $('who').innerHTML=prof.list.map(x=>`<option value="${esc(x.id)}" ${x.id===prof.cur?'selected':''}>${esc(x.name)}${x.track==='adv'?' (Years 7–10)':''}</option>`).join('');$('stname').value=curProf().name}
+  $('who').innerHTML=prof.list.map(x=>`<option value="${esc(x.id)}" ${x.id===prof.cur?'selected':''}>${esc(x.name)}${x.track==='adv'?' · Advanced, Years 7–10':' · Beginner'}</option>`).join('');$('stname').value=curProf().name}
 const tabs=()=>track()==='adv'?TABS_ADV:TABS_ALL;
 
 /* ---------- sounds ---------- */
