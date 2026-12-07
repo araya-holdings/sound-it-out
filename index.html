@@ -113,6 +113,22 @@ h2{font-size:24px;line-height:1.15;margin:0 0 6px}
 .pics .opt{font-size:64px;font-family:inherit}
 .wchips{display:flex;flex-wrap:wrap;gap:10px}.wchip{border:0;background:none;padding:0;border-radius:16px}
 .res ol{margin:0;padding-left:1.4em}.res .card{text-align:left}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.skill{display:grid;gap:8px;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:18px}
+.skill b{font-size:18px;line-height:1.25}
+.meter{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.meter span{display:block;height:100%;background:var(--ok)}
+.cgrid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cgrid{grid-template-columns:minmax(0,1fr) 220px}}
+.cside{display:grid;gap:12px;align-content:start}
+@media(max-width:899px){.cside{grid-template-columns:repeat(3,minmax(0,1fr))}.cside .stat{padding:10px}.cside strong{font-size:28px}}
+.cpass{font-size:calc(var(--rs) * .8);margin:0;padding:16px 20px;background:var(--bg);border-radius:14px}
+ul.cpass{padding-left:2em}
+.tw{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;padding:1px 2px;border-radius:6px}
+.tw:hover{background:color-mix(in srgb,var(--gold) 35%,transparent)}
+.copts{display:grid;gap:10px}
+.copt{min-height:56px;font-size:calc(var(--rs) * .7);text-align:left;padding:10px 18px}
+.cfb{padding:14px 18px;border-radius:14px;line-height:1.5}
+.cfb.good{background:color-mix(in srgb,var(--ok) 18%,var(--card))}.cfb.bad{background:color-mix(in srgb,var(--coral) 16%,var(--card))}
 .warn{background:var(--coral);color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:16px}
 @media(max-width:600px){.tile{min-width:48px;height:56px;font-size:28px}.speak{width:100px;height:100px}nav button{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -172,6 +188,10 @@ h2{font-size:24px;line-height:1.15;margin:0 0 6px}
 
   <section id="para" hidden>
     <div class="card board" id="pbox"></div>
+  </section>
+
+  <section id="comp" hidden>
+    <div id="compbox"></div>
   </section>
 
   <section id="pick" hidden>
@@ -240,7 +260,7 @@ const LEVELS=[
 ].map(l=>({...l,words:l.words.map(([s,p])=>({parts:s.split(','),w:s.split(',').join(''),pic:p}))}));
 const SYL=[[['rab','bit'],'🐰'],[['bas','ket'],'🧺'],[['pen','cil'],'✏️'],[['sun','set'],'🌅'],[['pic','nic'],'🧺'],[['ba','na','na'],'🍌'],[['but','ter','fly'],'🦋'],[['di','no','saur'],'🦕'],[['el','e','phant'],'🐘'],[['hel','i','cop','ter'],'🚁']];
 const TINTS=[['yellow','#fff3c4'],['cream','#fbf3e4'],['blue','#dcebff'],['green','#dff3df'],['peach','#ffe3d3'],['white','#ffffff']];
-const TABS=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['para','Read a story'],['pick','Listen and pick'],['prog','My progress']];
+const TABS=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['para','Read a story'],['comp','Understand'],['pick','Listen and pick'],['prog','My progress']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kind=g=>g.length>1?(/[aeiou]/.test(g)?'t':'d'):('aeiou'.includes(g)?'v':'');
 const $=id=>document.getElementById(id);
@@ -476,19 +496,113 @@ function paraClick(b){const c=pr,d=b.dataset;
     pcopy:()=>{try{navigator.clipboard.writeText(planText()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(e){b.textContent='Copy failed'}}};
   if(a[b.id]){a[b.id]();return true}return false}
 
+/* ---------- comprehension (Year 4+) ---------- */
+const COMP=[
+ {id:'mainkey',n:'Use key details to find the main idea',y:'Year 4',tip:'The main idea is the big point that all the details share. Ask yourself: what are all of these sentences about?',qs:[
+  ['Bees carry pollen from flower to flower.|Without bees, many fruits would not grow.|Bees make honey that people eat.','Choose the main idea that ties all the details together.',['Bees are important to people and plants.','Honey is sweet.','Flowers come in many colours.'],'Every detail shows a way bees help plants or people. The other choices match one detail or none.'],
+  ['Some deserts are covered in sand dunes.|Other deserts are rocky and flat.|Antarctica is a desert made of ice.','Choose the main idea that ties all the details together.',['Deserts can look very different.','Antarctica is very cold.','Sand dunes move in the wind.'],'All three details describe a different kind of desert.'],
+  ["Wombats dig long burrows to live in.|A wombat's pouch faces backwards, so dirt doesn't get in.|Wombats have strong claws.",'Choose the main idea that ties all the details together.',['Wombats are built for digging.','Wombats are slow animals.','Some animals have pouches.'],'Each detail is about how a wombat digs or is made for digging.'],
+  ['Reading before bed can help you relax.|Reading teaches you new words.|Books let you visit places you have never been.','Choose the main idea that ties all the details together.',['Reading has many benefits.','You should read before bed.','Libraries have many books.'],'Each detail is a different good thing that reading does for you.'],
+  ['Kites were first flown in China long ago.|Some kites were used to send signals.|Today, people fly kites for fun at festivals.','Choose the main idea that ties all the details together.',['Kites have a long history and many uses.','Kites are made of paper.','Festivals are fun.'],'The details cover the past and present ways kites have been used.']]},
+ {id:'mainpass',n:'Find the main idea of a passage',y:'Year 5',tip:'Find the point the whole passage is about. It is often in the first or last sentence, and the other sentences support it.',qs:[
+  ['Koalas spend most of the day asleep. They can sleep for up to 20 hours! Gum leaves give them very little energy, so koalas rest to save it.','What is the passage mainly about?',['Koalas sleep a lot to save energy.','Gum leaves are green.','Koalas live in trees.'],'Every sentence explains how much koalas sleep, or why.'],
+  ['Long ago, sailors crossed oceans using only the stars. They learned which stars rose in the east and which set in the west. With this knowledge, they could find their way even on the darkest night.','What is the passage mainly about?',['Sailors used the stars to find their way.','Oceans are very deep.','Stars rise in the east.'],'The whole passage explains how sailors navigated by the stars.'],
+  ['Recycling turns old things into new things. Plastic bottles can become park benches. Old paper can become new books. Recycling means less rubbish ends up in the ground.','What is the passage mainly about?',['Recycling turns rubbish into useful new things.','Plastic bottles are useful.','Parks need benches.'],'The first sentence states the main idea, and the rest give examples.'],
+  ['Volunteers at the beach clean-up collected over 200 bags of rubbish. Children picked up bottle caps, and adults pulled old fishing nets from the rocks. By lunch, the sand was clean again.','What is the passage mainly about?',['A group of people worked together to clean the beach.','Children like the beach.','Fishing nets are dangerous.'],'Every sentence describes the clean-up and what people did.'],
+  ['Your heart is a muscle about the size of your fist. It beats around 100,000 times a day, pumping blood all around your body. Exercise helps keep it strong.','What is the passage mainly about?',['The heart is a hard-working muscle.','Exercise is fun.','Blood is red.'],'The passage describes what the heart is and the work it does.']]},
+ {id:'infer',n:'Make inferences',y:'Year 4',tip:'An inference is a smart guess. Use clues in the text plus what you already know.',qs:[
+  ['Leo put on his raincoat and grabbed an umbrella before he left the house.','What can you infer?',['It is probably raining or about to rain.','Leo is going swimming.','It is a hot, sunny day.'],'People take a raincoat and umbrella when they expect rain.'],
+  ["Ava's hands were shaking as she walked onto the stage. She looked at the crowd and took a deep breath.",'How does Ava probably feel?',['Nervous','Bored','Sleepy'],'Shaking hands and a deep breath before facing a crowd are clues that she is nervous.'],
+  ['When Dad opened the door, he found muddy paw prints across the floor and the couch cushions on the ground.','What most likely happened?',['A dog came inside and made a mess.','Dad cleaned the house.','It snowed inside.'],'Paw prints and messed-up cushions point to an animal, most likely a dog.'],
+  ['Mr Tran checked his watch again and tapped his foot. The bus was twenty minutes late.','How does Mr Tran feel?',['Impatient','Excited','Proud'],'Checking the time and tapping a foot while waiting show impatience.'],
+  ['Priya smiled as she held up the trophy, and her teammates cheered around her.','What can you infer?',["Priya's team won.",'Priya lost her trophy.','The game was cancelled.'],'Holding a trophy while teammates cheer means the team won.']]},
+ {id:'purpose',n:"Identify the author's purpose",y:'Year 4',tip:'Authors write to inform (teach facts or how to do something), persuade (make you agree or act) or entertain (tell a story or make you laugh).',qs:[
+  ['Every student should bring a reusable water bottle to school. It saves money and stops plastic waste. Ask your family for one today!','Why did the author write this?',['To persuade','To inform','To entertain'],"The author wants readers to do something. Words like 'should' and 'ask ... today' are clues."],
+  ['Platypuses are mammals, but they lay eggs. They hunt underwater with their eyes closed, using their bill to sense food.','Why did the author write this?',['To inform','To persuade','To entertain'],'The text teaches facts about platypuses.'],
+  ['Once upon a time, a clumsy dragon tried to bake a birthday cake, but every time he sneezed, he burnt it to a crisp.','Why did the author write this?',['To entertain','To inform','To persuade'],"It is a made-up, funny story. 'Once upon a time' is a clue."],
+  ['The new playground needs more shade. Please sign our letter to the council so children can play safely in summer.','Why did the author write this?',['To persuade','To inform','To entertain'],'The author is asking readers to sign a letter.'],
+  ['To plant a seed, fill a pot with soil, push the seed in about two centimetres, and water it every day.','Why did the author write this?',['To inform','To persuade','To entertain'],'It teaches how to do something, so it informs.']]},
+ {id:'structure',n:'Cause, effect and text structure',y:'Year 4',tip:'A cause is why something happens. An effect is what happens. Clue words: because, so, as a result. Texts can also be organised as steps in order, or by comparing two things.',qs:[
+  ['Because it rained all night, the soccer field was too muddy to play on.','What was the effect?',['The field was too muddy to play on.','It rained all night.','The players were happy.'],"The rain (cause) made the field muddy (effect). 'Because' introduces the cause."],
+  ['Mia forgot to water her plant for two weeks, so its leaves turned brown.','What caused the leaves to turn brown?',['Mia forgot to water the plant.','The plant was too big.','It got too much sun.'],"'So' links the cause (no water) to the effect (brown leaves)."],
+  ['The power went out during the storm. As a result, the family ate dinner by candlelight.','What was the cause?',['The power went out.','The family ate by candlelight.','The family liked candles.'],"'As a result' comes before the effect. The cause comes first: the power went out."],
+  ['First, mix the flour and eggs. Next, pour the batter into a pan. Finally, bake it for twenty minutes.','How is this text organised?',['Sequence (steps in order)','Compare and contrast','Cause and effect'],"'First', 'next' and 'finally' show steps in order."],
+  ['Frogs and toads are both amphibians. Frogs have smooth, wet skin, but toads have dry, bumpy skin.','How is this text organised?',['Compare and contrast','Problem and solution','Sequence'],"It shows how frogs and toads are alike ('both') and different ('but')."]]},
+ {id:'figure',n:'Similes and metaphors',y:'Year 5',tip:"A simile compares two things using 'like' or 'as'. A metaphor says one thing IS another. Both help you picture an idea.",qs:[
+  ['The classroom was as quiet as a mouse.','What does this simile mean?',['The classroom was very quiet.','There was a mouse in the classroom.','The classroom was small.'],'Mice are known for being quiet, so the room was very quiet.'],
+  ["Grandpa's hands were rough sandpaper.",'What does this metaphor mean?',["Grandpa's hands felt very rough.",'Grandpa was holding sandpaper.','Grandpa builds furniture.'],'His hands are compared to sandpaper to show how rough they felt.'],
+  ['Jaz ran like the wind to catch the bus.','What does this simile mean?',['Jaz ran very fast.','It was windy.','Jaz missed the bus.'],'The wind moves fast, so Jaz ran very fast.'],
+  ['','Which sentence has a simile?',["The baby's cheeks were as soft as rose petals.",'The stars were diamonds in the sky.','The dog barked loudly.'],"It compares using 'as'. The star sentence is a metaphor, because it has no 'like' or 'as'."],
+  ['My little brother is a tornado when he plays.','What does this metaphor mean?',['He is wild and messy when he plays.','He likes the weather.','He plays outside in storms.'],'A tornado spins and wrecks things, like a wild, messy player.']]},
+ {id:'context',n:'Use context clues to find word meanings',y:'Years 4 to 6',tip:'When you meet a hard word, read the words around it. They often explain the word, give an example, or show its opposite.',qs:[
+  ['The water was so frigid that Sam\'s toes went numb after a few seconds.','What does frigid mean?',['Very cold','Very deep','Very dirty'],'Water that makes toes go numb must be very cold.'],
+  ['The puppy was famished, so it gobbled its food in seconds.','What does famished mean?',['Very hungry','Very tired','Very small'],'Gobbling food quickly is a clue that the puppy was very hungry.'],
+  ['Unlike her timid brother, Zara was bold and spoke up in front of the whole school.','What does timid mean?',['Shy','Loud','Tall'],"'Unlike' tells you timid is the opposite of bold."],
+  ['The ancient castle was built more than 800 years ago.','What does ancient mean?',['Very old','Very big','Very new'],'Something built 800 years ago is very old.'],
+  ['After the long hike, the hikers were weary and sat down to rest.','What does weary mean?',['Tired','Lost','Angry'],'After a long hike people rest because they are tired.']]},
+ {id:'fact',n:'Fact or opinion',y:'Year 4',tip:"A fact can be checked and proven. An opinion tells what someone thinks or feels. Words like best, worst, should and cutest often signal opinions.",qs:[
+  ['','Which sentence is a fact?',['Australia has six states.','Australia is the best country to visit.','Kangaroos are the cutest animals.'],'You can check how many states Australia has. The others are what someone thinks.'],
+  ['','Which sentence is an opinion?',['Swimming is the most fun sport.','Water boils at 100 degrees Celsius.','The Pacific is an ocean.'],"'Most fun' is a feeling. Not everyone agrees."],
+  ['Spiders have eight legs.','Is this a fact or an opinion?',['Fact','Opinion'],'You can count and prove it.'],
+  ['Summer is the best season of the year.','Is this a fact or an opinion?',['Opinion','Fact'],"'Best' shows what someone thinks. Others may prefer winter."],
+  ['','Which sentence is a fact?',['The Moon goes around the Earth.','Pizza is the tastiest food.','Homework is boring.'],'Scientists can prove the Moon orbits the Earth.']]},
+ {id:'affix',n:'Prefixes and suffixes',y:'Year 4',tip:'A prefix goes at the start of a word and a suffix at the end. re- means again, un- and dis- mean not, pre- means before, -ful means full of, -less means without.',qs:[
+  ['rewrite','What does this word mean?',['Write again','Not write','Write before'],'re- means again.'],
+  ['careless','What does this word mean?',['Without care','Full of care','Care again'],'-less means without.'],
+  ['preheat','What does this word mean?',['Heat before','Heat again','Not heat'],'pre- means before. You preheat an oven before baking.'],
+  ['unhappy','What does this word mean?',['Not happy','Very happy','Happy again'],'un- means not.'],
+  ['hopeful','What does this word mean?',['Full of hope','Without hope','Hope before'],'-ful means full of.']]},
+ {id:'character',n:'Understand characters from actions and dialogue',y:'Year 4',tip:'What a character says and does shows what they are like. Ask: what does this action tell me about them?',qs:[
+  ['When the new girl dropped her books, Omar helped her pick them up and showed her the way to class.','Which word best describes Omar?',['Kind','Lazy','Rude'],'Helping someone he did not know shows kindness.'],
+  ['"I\'ll never finish this puzzle," sighed Ella, pushing the pieces away.','How does Ella feel?',['Frustrated','Proud','Excited'],'Sighing, giving up and pushing the pieces away show frustration.'],
+  ['Even though he was tired, Kai kept practising his kicks until it was dark.','Which word best describes Kai?',['Hard-working','Careless','Lazy'],'He keeps practising even when tired.'],
+  ['Lily always told the truth, even when it got her into trouble.','Which word best describes Lily?',['Honest','Sneaky','Shy'],'Telling the truth even when it costs her shows honesty.'],
+  ['"Look at me! I\'m the fastest kid in the whole world!" shouted Max after winning one race.','Which word best describes Max?',['Boastful','Humble','Quiet'],'He brags loudly after winning just one race.']]}];
+let cs=null,ctick=null;
+const tapText=t=>t.split(' ').map(w=>`<button class="tw" data-tw="${esc(clean(w))}">${esc(w)}</button>`).join(' ');
+function cscore(id){st.comp=st.comp||{};return st.comp[id]=st.comp[id]||{s:0,n:0,c:0}}
+function renderComp(){const box=$('compbox');
+  if(!cs){box.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px"><div><h2 style="font-size:clamp(28px,4vw,36px)">Understand what you read</h2><p class="hint">Year 4 to 6 reading skills. Answer questions to raise your score to 100. Tap any word to hear it.</p></div></div>
+    <div class="skills">${COMP.map(k=>{const r=cscore(k.id);return `<button class="skill card" data-sk="${k.id}"><span class="count">${esc(k.y)}</span><b>${esc(k.n)}</b><span class="meter"><span style="width:${r.s}%"></span></span><span class="hint">${r.s>=100?'Mastered':r.s>=80?'Excellent':r.n?'Score '+r.s+' of 100':'Not started'}</span></button>`}).join('')}</div>`;return}
+  const k=COMP.find(x=>x.id===cs.id),q=k.qs[cs.order[cs.i]],r=cscore(k.id),list=q[0].includes('|');
+  box.innerHTML=`<div class="ctl" style="justify-content:space-between;margin-bottom:14px"><button class="btn" id="cback">All skills</button><span class="count">${esc(k.y)}: ${esc(k.n)}</span></div>
+  <div class="cgrid"><div class="card" style="display:grid;gap:16px">
+   <details><summary style="cursor:pointer;font-weight:600;color:var(--blue)">Learn with a tip</summary><p>${esc(k.tip)}</p></details>
+   ${q[0]?(list?`<ul class="rd cpass">${q[0].split('|').map(t=>`<li>${tapText(t)}</li>`).join('')}</ul>`:`<p class="rd cpass">${tapText(q[0])}</p>`):''}
+   <p style="font-size:20px;font-weight:600;margin:0">${esc(q[1])}</p>
+   <div class="copts">${cs.opts.map((o,i)=>`<button class="opt copt ${cs.done?(o===q[2][0]?'right':i===cs.pick?'wrong':''):''}" data-co="${i}" ${cs.done?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+   ${cs.done?`<div class="cfb ${cs.ok?'good':'bad'}"><b>${cs.ok?'Correct!':'Not quite.'}</b> ${cs.ok?'':`The answer is: <b>${esc(q[2][0])}</b>${/[.!?]$/.test(q[2][0])?'':'.'} `}${esc(q[3])}</div><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="cnext">Next question</button></div>`:''}
+   <div class="ctl" style="justify-content:flex-start"><button class="btn" id="cread">Read it to me</button><button class="btn" id="cans">Read the answers</button></div></div>
+  <div class="cside"><div class="stat"><strong>${r.n}</strong>questions answered</div><div class="stat"><strong id="cclock">0:00</strong>time this session</div><div class="stat"><strong>${r.s}</strong>score out of 100</div></div></div>`;
+  clearInterval(ctick);ctick=setInterval(()=>{const e=$('cclock');if(!e){clearInterval(ctick);return}const s=Math.floor((Date.now()-cs.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}
+function startSkill(id){const k=COMP.find(x=>x.id===id);cs={id,order:shuf(k.qs.map((_,i)=>i)),i:0,t0:Date.now()};newCq();renderComp()}
+function newCq(){const q=COMP.find(x=>x.id===cs.id).qs[cs.order[cs.i]];cs.opts=shuf(q[2]);cs.done=false;cs.pick=-1}
+function compClick(b){const d=b.dataset;
+  if(d.sk){startSkill(d.sk);return true}
+  if(d.tw){say(d.tw,st.set.rate*.85);return true}
+  if(d.co!=null&&cs&&!cs.done){const k=COMP.find(x=>x.id===cs.id),q=k.qs[cs.order[cs.i]],r=cscore(k.id),i=+d.co;cs.pick=i;cs.done=true;cs.ok=cs.opts[i]===q[2][0];r.n++;
+    if(cs.ok){r.c++;r.s=Math.min(100,r.s+(r.s<50?15:r.s<80?10:5));earn(1);say('Correct!')}else{r.s=Math.max(0,r.s-Math.max(5,Math.round(r.s*.15)));say('Not quite. The answer is: '+q[2][0])}
+    save();renderComp();return true}
+  const q=cs&&COMP.find(x=>x.id===cs.id).qs[cs.order[cs.i]];
+  const a={cback:()=>{cs=null;clearInterval(ctick);renderComp()},cnext:()=>{if(++cs.i>=cs.order.length){cs.order=shuf(cs.order);cs.i=0}newCq();renderComp()},
+    cread:()=>sayQueue([...(q[0]?q[0].split('|').map(t=>({t,gap:400})):[]),{t:q[1]}]),cans:()=>sayQueue(cs.opts.map((o,i)=>({t:`${i+1}. ${o}`,gap:400})))};
+  if(a[b.id]){a[b.id]();return true}return false}
+
 /* ---------- progress ---------- */
 function renderProg(){const all=LEVELS.flatMap(l=>l.words.map(w=>w.w));const n=all.filter(w=>st.learned[w]).length;
   $('pstats').innerHTML=`<div class="stat"><strong>${st.stars}</strong>stars earned</div><div class="stat"><strong>${n}</strong>of ${all.length} words learned</div><div class="stat"><strong>${Object.keys(st.read).length}</strong>sentences read</div><div class="stat"><strong>${streak()}</strong>${streak()===1?'day':'days'} in a row</div>`+(st.diag?`<div class="stat"><strong>${esc(LEVELS[st.diag.level].name.replace('Level ','L'))}</strong>starting point from check on ${esc(st.diag.date)}</div>`:'');
   $('pbars').innerHTML=LEVELS.map(l=>{const k=l.words.filter(w=>st.learned[w.w]).length,pc=Math.round(k/l.words.length*100);
     return `<div class="bar"><b style="font-weight:600">${l.name}</b><div><span style="width:${pc}%"></span></div><em>${k} / ${l.words.length}</em></div>`}).join('');
+  const cm=COMP.map(k=>({k,r:cscore(k.id)})).filter(x=>x.r.n);$('pbars').insertAdjacentHTML('beforeend',cm.length?'<h2 style="margin-top:16px">Understanding skills</h2>'+cm.map(({k,r})=>`<div class="bar"><b style="font-weight:600">${esc(k.n.split(' ').slice(0,3).join(' '))}</b><div><span style="width:${r.s}%"></span></div><em>${r.s} / 100</em></div>`).join(''):'');
   const ls=Object.keys(st.learned);$('plist').innerHTML=ls.length?ls.map(w=>`<span>${esc(w)}</span>`).join(''):'<p class="hint">Words you blend and mark as read will show up here.</p>'}
 
-function render(){renderHead();({check:renderCheck,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
+function render(){renderHead();({check:renderCheck,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,comp:renderComp,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(st.tab==='check'&&b.closest('#cbox')&&checkClick(b))return;
   if(st.tab==='para'&&b.closest('#pbox')&&paraClick(b))return;
+  if(st.tab==='comp'&&b.closest('#compbox')&&compClick(b))return;
   if(d.l!=null){st.level=+d.l;st.bi=0;st.ri=0;quiz=null;render();return}
   if(d.tab){if(synth)synth.cancel();st.tab=d.tab;render();return}
   if(d.si!=null){st.si=+d.si;renderSounds();hearSound();save();return}

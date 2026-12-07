@@ -10,6 +10,7 @@ A learn-to-read web app for early, struggling and dyslexic readers. It is a sing
 - **Syllables**: clap through longer words part by part.
 - **Read**: sentences read aloud with word highlighting, plus an optional reading ruler.
 - **Read a story**: three short stories that mix one- to four-syllable words. The reader reads aloud (with optional recording and speech-recognition auto-marking), the hard words are marked, and the app groups them by pattern (long words, vowel teams, bossy r, blends, sight words and more) into a 5-day lesson plan with practice words and a practice screen.
+- **Understand**: Year 4 to 6 reading comprehension practice in 10 skills (main idea from key details, main idea of a passage, inferences, author's purpose, cause and effect and text structure, similes and metaphors, context clues, fact or opinion, prefixes and suffixes, characters). One question at a time with an explanation after each answer, a score out of 100 per skill, a session timer, and tap-to-hear for every word. All questions are original.
 - **Listen and pick**: hear a word and choose the one that matches.
 - **My progress**: stars, a daily streak and words learned per level.
 - **Reading settings**: font (Andika, Lexend, Atkinson Hyperlegible), text size, letter and line spacing, page tint, speech speed and voice.
