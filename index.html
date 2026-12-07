@@ -133,6 +133,10 @@ ul.cpass{padding-left:2em}
 .story{display:grid;gap:4px;text-align:left;min-height:64px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:600;line-height:1.3}
 .story span{font-weight:400;font-size:13px;color:var(--muted)}
 .story[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}.story[aria-pressed=true] span{color:#fff}
+.who{display:flex;align-items:center;gap:8px;font-weight:600}
+.who select{min-height:44px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:#fff;font:inherit;padding:0 10px;max-width:220px}
+.who option{color:#1d2540}
+.tin{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .warn{background:var(--coral);color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:16px}
 @media(max-width:600px){.tile{min-width:48px;height:56px;font-size:28px}.speak{width:100px;height:100px}nav button{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -143,6 +147,7 @@ ul.cpass{padding-left:2em}
   <div class="hrow">
     <h1>Sound It Out</h1>
     <div class="lv" id="lv" aria-label="Level"></div>
+    <label class="who"><span>Student</span><select id="who" aria-label="Student"></select></label>
     <button class="gear" id="gear" aria-controls="panel">Reading settings</button>
   </div>
   <nav id="tabs" role="tablist"></nav>
@@ -210,8 +215,8 @@ ul.cpass{padding-left:2em}
   <section id="prog" hidden>
     <div class="stats" id="pstats"></div>
     <div class="split" style="margin-top:24px">
-      <div class="card"><h2>Words learned by level</h2><div class="bars" id="pbars"></div></div>
-      <div class="card"><h2>Words you can read</h2><div class="learned" id="plist"></div><div class="ctl" style="justify-content:flex-start;margin-top:20px"><button class="btn" id="preset">Start over</button></div></div>
+      <div class="card"><h2 id="pbh">Words learned by level</h2><div class="bars" id="pbars"></div></div>
+      <div class="card"><h2 id="plh">Words you can read</h2><div class="learned" id="plist"></div><div class="ctl" style="justify-content:flex-start;margin-top:20px"><button class="btn" id="preset">Start over</button></div></div>
     </div>
   </section>
   <p class="note">Sounds use your device's built-in voice. Progress is saved in this browser only.</p>
@@ -229,6 +234,12 @@ ul.cpass{padding-left:2em}
   <label for="svoice">Voice</label><select id="svoice"><option value="">Default voice</option></select>
   <label><input type="checkbox" id="sruler" style="width:20px;height:20px;vertical-align:middle"> Reading ruler on sentences</label>
   <div class="prev">The big dog ran up the hill.</div>
+  <h2 style="margin-top:28px">Students</h2>
+  <label for="stname">Name of this student</label><div style="display:flex;gap:8px"><input id="stname" class="tin"><button class="btn" id="stren">Rename</button></div>
+  <label for="stnew">Add a student</label><input id="stnew" class="tin" placeholder="Name">
+  <select id="sttrack" style="margin-top:8px"><option value="core">Learn to read (sounds to Year 4–6 skills)</option><option value="adv">Advanced reading (Years 7–10)</option></select>
+  <div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn go" id="stadd">Add student</button></div>
+  <p class="hint">Each student has their own progress and settings on this device.</p>
 </aside>
 
 <script>
@@ -264,17 +275,24 @@ const LEVELS=[
 ].map(l=>({...l,words:l.words.map(([s,p])=>({parts:s.split(','),w:s.split(',').join(''),pic:p}))}));
 const SYL=[[['rab','bit'],'🐰'],[['bas','ket'],'🧺'],[['pen','cil'],'✏️'],[['sun','set'],'🌅'],[['pic','nic'],'🧺'],[['ba','na','na'],'🍌'],[['but','ter','fly'],'🦋'],[['di','no','saur'],'🦕'],[['el','e','phant'],'🐘'],[['hel','i','cop','ter'],'🚁']];
 const TINTS=[['yellow','#fff3c4'],['cream','#fbf3e4'],['blue','#dcebff'],['green','#dff3df'],['peach','#ffe3d3'],['white','#ffffff']];
-const TABS=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['para','Read a story'],['comp','Understand'],['pick','Listen and pick'],['prog','My progress']];
+const TABS_ADV=[['para','Read an article'],['comp','Advanced skills'],['prog','My progress']];
+const TABS_ALL=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['para','Read a story'],['comp','Understand'],['pick','Listen and pick'],['prog','My progress']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kind=g=>g.length>1?(/[aeiou]/.test(g)?'t':'d'):('aeiou'.includes(g)?'v':'');
 const $=id=>document.getElementById(id);
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const DEF={level:0,tab:'check',diag:null,learned:{},read:{},stars:0,days:[],si:0,bi:0,yi:0,ri:0,set:{font:'Andika',size:30,ls:4,lh:17,tint:'yellow',rate:.8,voice:'',ruler:false}};
 let st;
-const KEY='sound-it-out-v1';
-function load(seed){let s=seed&&seed.set?seed:null;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){s=null}}
+const KEY='sound-it-out-v1',PKEY='sound-it-out-students';
+let prof;try{prof=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){prof=null}
+if(!prof||!prof.list||!prof.list.length)prof={list:[{id:'s1',name:'Student 1',track:'core'}],cur:'s1'};
+const curProf=()=>prof.list.find(x=>x.id===prof.cur)||prof.list[0];
+const track=()=>curProf().track==='adv'?'adv':'core';
+const skey=()=>curProf().id==='s1'?KEY:KEY+'-'+curProf().id;
+function saveProf(){try{localStorage.setItem(PKEY,JSON.stringify(prof))}catch(e){}}
+function load(seed){let s=seed&&seed.set?seed:null;if(!s){try{s=JSON.parse(localStorage.getItem(skey())||'null')}catch(e){s=null}}
   s=Object.assign({},DEF,s||{});s.set=Object.assign({},DEF.set,s.set||{});return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function save(){try{localStorage.setItem(skey(),JSON.stringify(st))}catch(e){}}
 
 /* ---------- speech ---------- */
 const synth=window.speechSynthesis;let voices=[];
@@ -299,8 +317,11 @@ function streak(){const set=new Set(st.days);let d=new Date(),n=0;const f=x=>x.g
 
 /* ---------- header ---------- */
 function renderHead(){$('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===st.level}" aria-label="${l.name}: ${l.sub}" title="${l.sub}">${i+1}</button>`).join('')+`<span class="lvn">${esc(lvl().name)}: ${esc(lvl().sub)}</span>`;
-  $('tabs').innerHTML=TABS.map(([id,n])=>`<button role="tab" data-tab="${id}" aria-selected="${id===st.tab}">${n}</button>`).join('');
-  TABS.forEach(([id])=>{$(id).hidden=id!==st.tab})}
+  const T=tabs();if(!T.some(t=>t[0]===st.tab))st.tab=T[0][0];
+  $('tabs').innerHTML=T.map(([id,n])=>`<button role="tab" data-tab="${id}" aria-selected="${id===st.tab}">${n}</button>`).join('');
+  TABS_ALL.forEach(([id])=>{$(id).hidden=id!==st.tab});$('lv').hidden=track()==='adv';
+  $('who').innerHTML=prof.list.map(x=>`<option value="${esc(x.id)}" ${x.id===prof.cur?'selected':''}>${esc(x.name)}${x.track==='adv'?' (Years 7–10)':''}</option>`).join('');$('stname').value=curProf().name}
+const tabs=()=>track()==='adv'?TABS_ADV:TABS_ALL;
 
 /* ---------- sounds ---------- */
 function renderSounds(){const [g,w,p]=SOUNDS[st.si];const at=w.indexOf(g);
@@ -430,7 +451,7 @@ function checkClick(b){const c=ck,d=b.dataset;
   if(a[b.id]){a[b.id]();return true}return false}
 
 /* ---------- story reading + lesson plan ---------- */
-const STORIES=[
+const STORIES_CORE=[
  {"c": "Football legends", "t": "Lionel Messi: small but unstoppable", "x": "Li·o·nel Mes·si grew up in Ro·sar·i·o, Ar·gen·ti·na. As a boy he was much small·er than his friends, and doc·tors found he need·ed spe·cial med·i·cine to help him grow. At thir·teen, he moved to Spain to join Bar·ce·lo·na. He felt home·sick, but he kept train·ing ev·ery day. Mes·si went on to score hun·dreds of goals for his club. In 2022, he fi·nal·ly led Ar·gen·ti·na to win the World Cup. His sto·ry shows that be·ing small nev·er stopped a big dream."},
  {"c": "Football legends", "t": "Cristiano Ronaldo: the hardest worker", "x": "Cris·ti·a·no Ron·al·do was born on Ma·dei·ra, a small is·land that be·longs to Por·tu·gal. His fam·i·ly did not have much mon·ey. At fif·teen, doc·tors found a prob·lem with his heart, and he need·ed an op·er·a·tion. Just days lat·er, he was back on the train·ing field. Ron·al·do be·came fa·mous for his hard work, his pow·er·ful shots and his huge leaps. He has scored more goals for his coun·try than an·y oth·er man in his·to·ry."},
  {"c": "Football legends", "t": "Pelé: the King of Football", "x": "Pe·lé grew up poor in Bra·zil. He learned to play foot·ball with a sock stuffed with pa·per, be·cause his fam·i·ly could not af·ford a real ball. At just sev·en·teen, he played in his first World Cup and helped Bra·zil win it. He went on to win the World Cup three times, more than an·y oth·er play·er in his·to·ry. Peo·ple all a·round the world called him the King of Foot·ball."},
@@ -448,7 +469,7 @@ const STORIES=[
  {"c": "World cultures", "t": "Holi: the festival of colours", "x": "Ho·li is a spring fes·ti·val cel·e·brat·ed in In·di·a and a·round the world. On the morn·ing of Ho·li, peo·ple run in·to the streets and throw bright col·oured pow·der at each oth·er. Friends, neigh·bours and even strang·ers end up cov·ered in pink, green, yel·low and blue. The fes·ti·val cel·e·brates the end of win·ter and good win·ning o·ver e·vil. It is a day to for·give, have fun and make new friends."}];
 const EXTRA='ship chop thin whale phone sing·ing wheel shell chest bench rain play·ground train speak boat snow moon cloud coin toy light high·way sea·son car·pet bird fur·ry corn tur·tle sis·ter farm·er stop blend flag frog tent jump hand milk crisp trum·pet jump·ing plant·ed fast·er bus·es lift·ing sta·tion va·ca·tion pic·ture na·ture ad·di·tion fu·ture friend said could would be·cause peo·ple their once a·gain an·y man·y wa·ter cat dog sun pig bed hop mud'.split(' ');
 const SIGHT=new Set('the,a,was,said,they,were,what,of,to,there,where,could,would,because,people,their,one,two,once,again,any,many,water,who,friend,your,some,come,does,mom'.split(','));
-const PATS=[
+const PATS_CORE=[
  {k:'sight',n:'Tricky sight words',tip:"These words don't follow the usual sound rules. Learn them by sight: look, say, cover, write, check.",f:(w,n)=>SIGHT.has(w)},
  {k:'tion',n:'-tion and -ture endings',tip:'-tion says "shun" (station) and -ture says "cher" (picture). Spot the ending first, then read the start of the word.',f:w=>/tion|ture/.test(w)},
  {k:'long',n:'Long words (3 or more syllables)',tip:'Cover the word and uncover one syllable at a time. Read each part, then sweep your finger under the whole word and say it.',f:(w,n)=>n>=3},
@@ -459,26 +480,128 @@ const PATS=[
  {k:'blend',n:'Consonant blends (st, bl, tr, nd, mp)',tip:'Say both consonant sounds quickly, without a gap: s-t makes st, b-l makes bl.',f:w=>/(^|[aeiou])(bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|sk|sl|sm|sn|sp|st|sw|tr|tw)|(nd|nt|st|mp|nk|ft|lt|sk)($|[aeiouy])/.test(w)},
  {k:'end',n:'Word endings (-ed, -ing, -er, -es)',tip:'Cover the ending, read the base word, then add the ending back: jump, jumped.',f:w=>w.length>4&&/(ed|ing|er|es)$/.test(w)},
  {k:'short',n:'Short vowel words',tip:'Tap each sound and blend: a as in apple, e egg, i insect, o octopus, u umbrella.',f:(w,n)=>n===1&&/^[^aeiou]*[aeiou][^aeiou]+$/.test(w)}];
-const sylOf=w=>w.replace(/[^\p{L}'·]/gu,'').toLowerCase().split('·').filter(Boolean);
-const BANK=(()=>{const m=new Map();const add=p=>{const w=p.join('');if(w&&!m.has(w))m.set(w,p)};
-  LEVELS.forEach(l=>l.words.forEach(x=>add(l.syl?x.parts:[x.w])));STORIES.forEach(s=>s.x.split(' ').forEach(w=>add(sylOf(w))));EXTRA.forEach(w=>add(sylOf(w)));return m})();
+const sylOf=w=>{const p=w.replace(/[^\p{L}'·]/gu,'').toLowerCase().split('·').filter(Boolean);return p.length===1&&track()==='adv'?autoSyl(p[0]):p};
+const bankCache={};
+function bank(){const t=track();if(bankCache[t])return bankCache[t];const m=new Map();const add=p=>{const w=p.join('');if(w&&w.length>1&&!m.has(w))m.set(w,p)};
+  if(t==='adv'){STORIES_ADV.forEach(s=>s.x.split(' ').forEach(w=>add(sylOf(w))));ADV_EXTRA.forEach(w=>add(sylOf(w)))}
+  else{LEVELS.forEach(l=>l.words.forEach(x=>add(l.syl?x.parts:[x.w])));STORIES_CORE.forEach(s=>s.x.split(' ').forEach(w=>add(sylOf(w))));EXTRA.forEach(w=>add(sylOf(w)))}
+  return bankCache[t]=m}
+const STORIES_ADV=[
+ {"c": "Sport science and legends", "t": "The physics of a bending free kick", "x": "When a player curls a free kick around the wall, they are using a principle called the Magnus effect. By striking the ball off-centre, the player makes it spin rapidly as it travels. One side of the spinning ball moves with the airflow while the other side moves against it. This creates a difference in air pressure, and the ball is pushed towards the side with lower pressure, so its path bends. The most famous example came in 1997, when Brazilian defender Roberto Carlos struck a free kick against France that swerved so dramatically that a ball boy near the corner flag ducked. Years later, physicists published research analysing the shot. Understanding the science does not make it easy, though. It still takes thousands of hours of practice to control spin, speed and direction at the same time."},
+ {"c": "Sport science and legends", "t": "Moneyball: when data changed sport", "x": "In 2002, the Oakland Athletics baseball team had one of the smallest budgets in the league. Instead of paying for famous stars, general manager Billy Beane used statistics to find undervalued players, especially those who were skilled at getting on base. Critics mocked the approach, yet the team won twenty consecutive games that season, a league record at the time. The story became a book and a film called Moneyball. Today, data analysis is everywhere in sport. Football clubs track every sprint, pass and tackle using cameras and wearable sensors, and analysts calculate measures such as expected goals to judge the quality of chances. Some fans argue that numbers cannot capture creativity or leadership. Nevertheless, almost every professional club now employs data scientists alongside its coaches."},
+ {"c": "Sport science and legends", "t": "Cathy Freeman: one race, one nation", "x": "On the night of 25 September 2000, more than 110,000 people packed Stadium Australia in Sydney, and millions more watched on television. Cathy Freeman, a proud Aboriginal woman from Queensland, had already lit the Olympic cauldron at the opening ceremony. Now she faced enormous pressure to win the 400 metres final. Wearing a full-body green and gold suit, she ran a controlled race and surged ahead in the final straight, crossing the line in 49.11 seconds. Freeman sat on the track, overwhelmed, before carrying both the Aboriginal and Australian flags on her victory lap. For many Australians, the moment became a powerful symbol of reconciliation between Indigenous and non-Indigenous people."},
+ {"c": "Gaming and technology", "t": "How game engines fake reality", "x": "Modern video games can look almost like films, yet every frame is calculated in a fraction of a second. A game engine is the software that handles graphics, physics, sound and artificial intelligence. To create realistic lighting, newer engines use a technique called ray tracing, which simulates how individual rays of light bounce off surfaces, reflect in puddles and scatter through glass. Ray tracing demands enormous processing power, so developers combine it with clever shortcuts. One technique uses machine learning to render an image at a lower resolution and then intelligently upscale it, so the game runs smoothly without sacrificing detail. Game engines are also used beyond gaming: architects, car designers and film studios use them to build virtual sets and prototypes."},
+ {"c": "Gaming and technology", "t": "Loot boxes: game or gamble?", "x": "A loot box is a virtual reward that players can buy without knowing what is inside. It might contain a rare character skin, or something nearly worthless. Game companies earn huge amounts of money from them, but critics argue that loot boxes use the same psychology as poker machines: unpredictable rewards, flashing animations and near misses that encourage players to try again. Several governments have taken action. Belgium declared paid loot boxes a form of gambling in 2018, and in Australia, games containing paid loot boxes have received at least an M classification since 2024. Supporters reply that loot boxes are optional and help fund free updates. The debate raises a broader question: how should society protect young people from persuasive design?"},
+ {"c": "Gaming and technology", "t": "Phishing: the hook in your inbox", "x": "Most cyber attacks do not begin with a genius hacker breaking through a firewall. They begin with a message. In a phishing attack, criminals send an email or text that appears to come from a trusted organisation, such as a bank, a delivery company or even your school. The message usually creates urgency: your account will be suspended unless you verify your password immediately. The link leads to a convincing fake website that steals whatever you type. To protect yourself, check the sender's address carefully, think before clicking links, and never share passwords or codes. Turning on two-factor authentication adds another layer of protection, because a stolen password alone is no longer enough to access your account."},
+ {"c": "Gaming and technology", "t": "Can a machine be creative?", "x": "Artificial intelligence can now generate images, compose music and write stories in seconds. These systems are trained on enormous collections of human-made work, learning patterns that allow them to produce something new. But is that genuine creativity? Some people argue that creativity requires intention and experience: an artist paints because they feel something and want to communicate it. Others point out that human artists also learn by studying and imitating the work of others. The question is not only philosophical. Artists and writers have taken legal action, arguing that their work was used to train these systems without permission or payment. Meanwhile, many creators use AI as a tool, much as painters eventually accepted photography. How we answer the question may shape the future of creative careers."},
+ {"c": "Science and the future", "t": "Could humans live on Mars?", "x": "Mars is the most likely destination for the first human settlement beyond Earth, but it is a hostile place. Its atmosphere is about one hundred times thinner than Earth's and consists mostly of carbon dioxide, so astronauts would need pressurised habitats and oxygen supplies. Temperatures can fall below minus one hundred degrees Celsius at night. Because Mars has no global magnetic field, its surface is bombarded by radiation, which could increase the risk of cancer. Scientists are investigating solutions, such as building shelters underground or covering them with thick layers of Martian soil. Water ice discovered beneath the surface could be melted for drinking or split into hydrogen and oxygen for rocket fuel. Even so, the journey there would take roughly seven months each way."},
+ {"c": "Science and the future", "t": "CRISPR: editing the code of life", "x": "Every living thing carries instructions written in DNA. In 2012, scientists Jennifer Doudna and Emmanuelle Charpentier showed that a system called CRISPR, which bacteria use to defend themselves against viruses, could be adapted to cut DNA at a precise location. This turned it into a powerful tool for editing genes, and the two scientists won the Nobel Prize in Chemistry in 2020. CRISPR is already transforming medicine. In 2023, regulators approved the first CRISPR-based treatment for sickle cell disease, a painful inherited blood disorder. However, the technology also raises serious ethical questions. Should parents be allowed to edit the genes of their future children? Many scientists argue that changes which could be passed on to future generations should not be made until the risks are fully understood."},
+ {"c": "Science and the future", "t": "The Great Barrier Reef under pressure", "x": "Stretching more than 2,300 kilometres along the Queensland coast, the Great Barrier Reef is the largest coral reef system on Earth. Corals get much of their energy, and their colour, from tiny algae that live inside their tissues. When ocean temperatures stay unusually high, corals become stressed and expel these algae, turning white. This is called bleaching. Bleached coral is not dead, but if the heat continues for too long, it can starve. The reef has experienced several mass bleaching events since 1998, and scientists link their increasing frequency to climate change. Researchers are testing ways to help, from breeding heat-tolerant corals to shading reefs, but most agree that the most important solution is reducing greenhouse gas emissions."},
+ {"c": "Culture and history", "t": "The party that started hip-hop", "x": "On 11 August 1973, a teenager named Clive Campbell, known as DJ Kool Herc, played music at a back-to-school party in an apartment building in the Bronx, New York. Herc noticed that dancers went wild during the short instrumental breaks in funk records. Using two turntables and two copies of the same record, he extended those breaks by switching between them, giving dancers more time to show off. These dancers became known as b-boys and b-girls. Soon, MCs began rhyming over the beats, and graffiti artists added a visual style. Hip-hop grew from a neighbourhood scene into a global culture, influencing fashion, language and politics. In 2024, breaking even appeared as an Olympic sport at the Paris Games."},
+ {"c": "Culture and history", "t": "Cracking the code of the Rosetta Stone", "x": "For centuries, nobody could read Egyptian hieroglyphs. Then, in 1799, French soldiers in Egypt uncovered a broken slab of stone carrying the same official decree written three times: in hieroglyphs, in a later Egyptian script called Demotic, and in ancient Greek. Because scholars could read the Greek, the stone offered a key to the other two. The breakthrough came in 1822, when Jean-François Champollion realised that hieroglyphs were not only symbols for ideas, but could also represent sounds. By comparing royal names, such as Ptolemy and Cleopatra, he began to decode the system. His discovery unlocked thousands of years of history. Today the Rosetta Stone is displayed in the British Museum, although Egypt has called for its return."},
+ {"c": "Culture and history", "t": "Why you can't stop scrolling", "x": "Social media apps are designed to hold your attention for as long as possible, because attention is what they sell to advertisers. Algorithms track what you like, share, pause on and skip, and use that information to predict what will keep you watching. Features such as infinite scroll and autoplay remove natural stopping points, while notifications pull you back throughout the day. Some designers compare these features to slot machines, because the rewards arrive unpredictably. In Australia, a law that took effect in December 2025 requires major platforms to stop children under sixteen from having accounts. Social media is not entirely harmful, as it can connect people and spread useful ideas. But understanding how the system works gives you more control over your own attention."},
+ {"c": "Debates", "t": "Opinion: esports belong in the Olympics", "x": "Every weekend, millions of young people around the world train, compete and cheer in esports. Professional players need lightning reflexes, precise hand-eye coordination and sophisticated teamwork, and tournaments fill arenas with passionate fans. So why do some people still insist that gaming is not a real sport? The Olympics have always evolved: skateboarding, surfing and sport climbing debuted in 2021, and breaking followed in 2024. If the Games want to stay relevant to a generation that grew up with a controller in hand, they must embrace esports wholeheartedly. Critics argue that many games are violent or owned by private companies, but these problems can be solved by choosing suitable titles and setting clear rules. Surely it is time to recognise esports athletes for what they are: athletes."},
+ {"c": "Debates", "t": "Phones in schools: banned for good?", "x": "Every Australian state and territory now restricts mobile phones in public schools. Students must usually keep phones switched off and stored away during the school day. Supporters say the bans reduce distractions, cut down on cyberbullying and encourage students to talk to each other at lunchtime. Some principals have reported calmer classrooms and more active playgrounds. Opponents disagree. They argue that phones can be useful learning tools, that parents want to contact their children in emergencies, and that schools should teach responsible use rather than banning devices altogether. Research on the effects of phone bans is still mixed, partly because it is difficult to separate the impact of a ban from other changes. What do you think: should the rule stay, change or go?"}];
+const ADV_EXTRA='telephone photograph geography microscope thermometer hydrate biology psychology transport import export spectacle inspect predict dictionary chronicle synchronise audience auditorium interrupt construct destruction structure disappear international transatlantic subway submarine antibiotic misunderstand unbelievable responsibility opportunity environment government independence significance enthusiasm technology communicate electricity investigation mysterious enormous responsible flexible accessible community'.split(' ');
+const COMP_ADV=[
+ {id:'a-central',n:'Central idea and objective summary',y:'Year 7',tip:'The central idea is the main point the whole text develops. A good summary states it briefly, in your own words, without minor details or your own opinion.',qs:[
+  ['Octopuses can change colour in a fraction of a second. They solve puzzles, open jars and escape from tanks. Some have even been observed carrying coconut shells to use as portable shelters.','Which sentence best states the central idea?',['Octopuses are remarkably intelligent and adaptable animals.','Octopuses live inside coconut shells.','Octopuses are the most colourful sea creatures.'],'Every detail shows intelligence or adaptability. The other options focus on one detail or add something the text never says.'],
+  ['Bamboo grows quickly, needs little water and absorbs carbon dioxide. It can be used to make floors, bikes and even clothing. Because of this, some designers call it the building material of the future.','Which is the best summary?',["Bamboo's fast growth and versatility make it an appealing sustainable material.",'Bamboo is used to make bikes.','Designers prefer bamboo to every other material.'],'It captures both key ideas (sustainability and many uses) without exaggerating.'],
+  ['The printing press, invented around 1440, allowed books to be produced far faster and more cheaply than by hand. Ideas could spread across Europe within weeks, literacy rates rose, and scientists could share and check each other\'s findings.','What is the central idea?',['The printing press accelerated the spread of knowledge.','Books were expensive before 1440.','Scientists often disagreed with each other.'],'All the effects described are about knowledge spreading faster and further.'],
+  ['','You are summarising an article about how sleep affects teenagers\' learning. Which detail should you leave out?',["The author's cousin once slept for fourteen hours.",'Teenagers need about eight to ten hours of sleep.','Sleep helps the brain store new memories.'],'A summary keeps key points and leaves out minor personal anecdotes.'],
+  ['Many cities are replacing car lanes with bike paths and wider footpaths. Supporters say this reduces pollution and makes streets safer, while some business owners worry that fewer drivers will mean fewer customers.','Which is the most objective summary?',['Cities are converting car lanes for bikes and pedestrians, a change that has both supporters and critics.','Bike paths are a brilliant idea that every city should copy.','Business owners are selfish for opposing bike paths.'],'An objective summary reports both sides and does not include the summariser\'s opinion.']]},
+ {id:'a-evidence',n:'Inference and best supporting evidence',y:'Year 8',tip:'An inference is a conclusion based on evidence plus reasoning. The strongest evidence is the detail that most directly supports the conclusion.',qs:[
+  ['Marcus scrolled through his messages for the fifth time, then pushed his phone face down on the desk. The group chat had gone silent the moment he joined.','What can you infer about Marcus?',['He feels excluded by the group.','He is excited about a party.','He has lost his phone.'],'Repeatedly checking, then pushing the phone away after the chat goes quiet, suggests he feels left out.'],
+  ["Each summer the town's population triples. Many cafés close for the winter. Hotels employ nearly half of all local workers.","Which sentence most strongly supports the inference that the town's economy depends on tourism?",['Hotels employ nearly half of all local workers.','Many cafés close for the winter.',"Each summer the town's population triples."],'It directly links tourism (hotels) to jobs and income. The others suggest seasonal visitors but say less about the economy.'],
+  ["The coach read the team list twice, sighed, and crossed out a name. 'We'll need someone else in goal on Saturday,' she said quietly.",'What can you infer?',['The usual goalkeeper is unavailable.','The team has just won the cup.','The coach is angry with every player.'],'Crossing out a name and needing someone else in goal point to the goalkeeper being unavailable.'],
+  ['Scientists found that frogs in the stream below the factory had far more deformities than frogs upstream.','Which inference is best supported?',['Pollution from the factory may be harming the frogs.','All frogs in the world are deformed.','The factory produces frog food.'],"The evidence suggests a likely link, which is why 'may' is the right word. It does not prove it."],
+  ["'Oh, wonderful,' muttered Priya, as rain began to pour on the day of the outdoor concert.",'What does Priya most likely mean?',['She is disappointed about the rain.','She loves rainy weather.','She is glad the concert might be cancelled.'],'This is verbal irony (sarcasm): she says the opposite of what she means.']]},
+ {id:'a-bias',n:"Author's perspective and bias",y:'Year 8',tip:'Bias is when a writer unfairly favours one side. Look for loaded words, missing viewpoints and who benefits from the message.',qs:[
+  ['Our new energy drink, BoltMax, gives you the edge you need. Doctors say staying alert is important, and nothing keeps you sharper than BoltMax!','Why should readers be cautious about this text?',['The writer is selling the product and gives no real evidence.','The text uses too many long words.','Energy drinks are illegal.'],"The doctors' comment is about alertness in general, not BoltMax. The seller benefits if you believe the claim."],
+  ['The reckless protesters blocked the road, selfishly delaying thousands of hard-working commuters.','Which words reveal bias against the protesters?',['reckless, selfishly','road, thousands','blocked, commuters'],'These are loaded words that judge the protesters rather than simply describe what happened.'],
+  ['A news report about a planned shopping centre quotes three shop owners who support it, but no residents who oppose it.','What is the main problem with this report?',['It leaves out an important perspective.','It contains too many facts.','It is written in the past tense.'],'Balanced reporting includes the main viewpoints. Leaving out opponents makes the report one-sided.'],
+  ["The writer describes the old library as 'a dusty relic' and the new digital hub as 'a gateway to the future'.","What is the writer's perspective?",['The writer favours the digital hub over the old library.','The writer prefers the old library.','The writer is neutral.'],"'Dusty relic' has negative connotations and 'gateway to the future' has positive ones."],
+  ['A study claiming that chocolate improves memory was paid for by a chocolate company.','Why might readers question the study?',['The funder could benefit from a positive result.','Chocolate cannot be studied scientifically.','Memory never changes.'],'A conflict of interest does not prove the study is wrong, but it is a reason to look for independent evidence.']]},
+ {id:'a-persuade',n:'Persuasive techniques',y:'Year 9',tip:'Writers persuade with rhetorical questions, emotive language, statistics, expert opinion, inclusive language (we, us, together) and repetition.',qs:[
+  ['Do we really want our children breathing toxic air every day?','Which technique is used?',['Rhetorical question','Statistics','Expert opinion'],'It is asked for effect, not for an answer, to make the reader agree.'],
+  ['Ninety per cent of students surveyed said they concentrate better after exercise.','Which technique is used?',['Statistics','Repetition','Anecdote'],'A number is used to make the claim sound reliable.'],
+  ['Professor Lee, a leading sleep researcher, warns that screens before bed disrupt sleep.','Which technique is used?',['Expert opinion (appeal to authority)','Rhetorical question','Hyperbole'],"The writer borrows an expert's credibility."],
+  ['Together, we can make our community cleaner, safer and stronger.','Which technique is used?',['Inclusive language','Statistics','Expert opinion'],"'We' and 'together' make the reader feel part of the cause."],
+  ['Helpless, starving puppies are abandoned every single day.','Which technique is used?',['Emotive language','Statistics','Rhetorical question'],"Words like 'helpless' and 'starving' are chosen to stir the reader's feelings."]]},
+ {id:'a-tone',n:'Tone, connotation and figurative language',y:'Year 9',tip:"Tone is the writer's attitude. Connotation is the feeling a word carries beyond its dictionary meaning: 'slim' and 'skinny' mean similar things but feel different.",qs:[
+  ['','Which word has the most negative connotation?',['Stubborn','Determined','Persistent'],"All three describe not giving up, but 'stubborn' suggests being unreasonable."],
+  ['The city never sleeps; its streets hum with endless energy.','What is the tone?',['Lively and admiring','Bored and dismissive','Angry and bitter'],"Personification ('never sleeps', 'hum') presents the city as exciting."],
+  ['Time is a thief that steals our childhood.','What does the metaphor suggest?',['Childhood passes too quickly, and that feels like a loss.','Someone is stealing toys.','Clocks are dangerous.'],'Comparing time to a thief suggests something precious is taken from us.'],
+  ['The fire station burned down.','What kind of irony is this?',['Situational irony','Verbal irony','A simile'],'The outcome is the opposite of what you would expect.'],
+  ["I've told you a million times to tidy your room!",'This is an example of:',['Hyperbole','Personification','Alliteration'],'Hyperbole is deliberate exaggeration for emphasis.']]},
+ {id:'a-roots',n:'Greek and Latin roots',y:'Years 7 to 10',tip:'Many academic words come from Greek and Latin: bio (life), graph (write), tele (far), port (carry), struct (build), spect (look), dict (say), chron (time), aud (hear), photo (light).',qs:[
+  ['chronological','What does this word most likely mean?',['Arranged in order of time','Arranged by size','Very colourful'],'chron means time.'],
+  ['biography','What does this word most likely mean?',["A written account of someone's life",'A study of plants','A map of the sky'],'bio means life and graph means write.'],
+  ['portable','What does this word most likely mean?',['Easy to carry','Easy to eat','Able to float'],'port means carry, and -able means able to be.'],
+  ['inaudible','What does this word most likely mean?',['Impossible to hear','Impossible to see','Impossible to break'],'in- means not and aud means hear.'],
+  ['spectator','What does this word most likely mean?',['A person who watches','A person who speaks','A person who builds'],'spect means look or watch.']]},
+ {id:'a-vocab',n:'Academic vocabulary in context',y:'Years 8 to 10',tip:'Use the sentence around an unfamiliar word. Look for definitions, examples, contrasts and cause-and-effect clues.',qs:[
+  ['The evidence was ambiguous: it could support either explanation.','What does ambiguous mean?',['Open to more than one interpretation','Completely clear','Very old'],"The clue 'could support either explanation' shows there is more than one possible meaning."],
+  ["Despite the scientist's meticulous notes, a tiny error slipped through.",'What does meticulous mean?',['Extremely careful and detailed','Messy and rushed','Very short'],"'Despite' signals contrast: even careful notes missed a tiny error."],
+  ['The council hopes to mitigate flooding by building wetlands that absorb heavy rain.','What does mitigate mean?',['Reduce the severity of','Cause','Measure'],'Wetlands absorbing rain would make flooding less severe.'],
+  ['Her argument was so cogent that even her opponents were convinced.','What does cogent mean?',['Clear and persuasive','Confusing','Rude'],'An argument that convinces opponents must be clear and persuasive.'],
+  ['Plastic is now ubiquitous; it has been found in oceans, soil and even the air.','What does ubiquitous mean?',['Found everywhere','Extremely rare','Recently invented'],'The examples after the semicolon show it is found everywhere.']]},
+ {id:'a-cohesion',n:'Text structure and connectives',y:'Year 8',tip:'Connectives show how ideas link: however (contrast), therefore and consequently (result), furthermore (addition), for instance (example), meanwhile (time).',qs:[
+  ['The team trained hard all season. ___, they lost in the final.','Which connective fits best?',['However','Therefore','For instance'],'The second idea contrasts with the first.'],
+  ['Sea levels are rising. ___, some island nations are planning to relocate communities.','Which connective fits best?',['Consequently','Meanwhile','Nevertheless'],'Relocation is a result of rising seas.'],
+  ['Exercise improves mood. ___, it strengthens the heart and lungs.','Which connective fits best?',['Furthermore','However','Instead'],'The second sentence adds another benefit.'],
+  ['An article first describes the growing problem of electronic waste, then explains three ways to reduce it.','How is the article structured?',['Problem and solution','Chronological narrative','Compare and contrast'],'It states a problem, then offers solutions.'],
+  ['','Which is the best topic sentence for a paragraph about the benefits of learning a second language?',['Learning a second language can sharpen memory and open up career opportunities.','My uncle speaks French.','Languages have alphabets.'],'A topic sentence states the main point that the paragraph will develop.']]},
+ {id:'a-argument',n:'Evaluate arguments and spot fallacies',y:'Years 9 to 10',tip:'An argument has a claim, evidence and reasoning. Watch for fallacies: attacking the person, false choices, slippery slopes and hasty generalisations.',qs:[
+  ["You can't trust her opinion on climate policy; she failed maths at school.",'Which fallacy is this?',['Attacking the person (ad hominem)','Slippery slope','False choice'],'It attacks the person instead of responding to her argument.'],
+  ["If we let students use calculators, next they'll want robots to sit their exams for them.",'Which fallacy is this?',['Slippery slope','Ad hominem','False choice'],'It claims one small step will inevitably lead to an extreme outcome.'],
+  ["Either you support the new stadium or you don't care about this city.",'Which fallacy is this?',['False choice (false dilemma)','Hasty generalisation','Appeal to authority'],'It pretends there are only two options when there are many.'],
+  ['I met two rude tourists, so all tourists must be rude.','Which fallacy is this?',['Hasty generalisation','Slippery slope','Rhetorical question'],'It draws a sweeping conclusion from far too few examples.'],
+  ['Claim: The school should plant more trees. Evidence: Last summer the playground reached 45 degrees, and studies show tree shade can lower surface temperatures by more than 10 degrees.','What makes this argument strong?',['It supports the claim with relevant evidence.','It insults people who disagree.','It relies only on personal opinion.'],'The evidence is specific and directly connected to the claim.']]},
+ {id:'a-literary',n:'Theme, symbolism and point of view',y:'Years 9 to 10',tip:'A theme is a message about life, not just a topic. A symbol is an object that represents a bigger idea. Point of view is who tells the story: first person (I) or third person (he, she, they).',qs:[
+  ["A boy keeps his late grandfather's watch, even though it no longer works. Whenever he feels lost, he holds it tightly.",'What does the watch most likely symbolise?',['His connection to his grandfather','His love of jewellery','That he is always late'],'The watch matters for what it represents, not because it tells the time.'],
+  ['A shy girl joins the debate team, loses her first round, keeps practising, and finally wins the regional final.','Which is the best statement of theme?',['Persistence can help people overcome fear and failure.','Debating','Regional finals are difficult.'],"A theme is a full message about life. 'Debating' is only a topic."],
+  ["I hadn't meant to read the letter, but my name was on the envelope.",'What point of view is this?',['First person','Third person','Second person'],"The narrator uses 'I' and is part of the story."],
+  ['Lena smiled at her friends, but inside she was terrified they would discover her secret.','What point of view is this?',['Third person','First person','Second person'],"The narrator uses 'she' and can see Lena's thoughts."],
+  ["Throughout the novel, the storm grows stronger as the family's arguments grow worse.",'What does the storm represent?',['The growing conflict within the family','The weather forecast','A family holiday'],"The storm mirrors and symbolises the family's conflict."]]}];
+const PATS_ADV=[
+ {k:'roots',n:'Greek and Latin roots',tip:'Find the root to unlock the meaning: bio (life), graph (write), tele (far), port (carry), struct (build), spect (look), dict (say), chron (time), aud (hear), photo (light), geo (earth), psych (mind), -logy (study of).',f:w=>/(bio|graph|tele|port|struct|spect|dict|chron|phon|scrib|script|rupt|tract|vis|aud|photo|geo|psych|logy|meter|micro|hydr|therm|cred|ject|duct|mit)/.test(w)},
+ {k:'suffix',n:'Advanced suffixes (-tion, -sion, -ous, -ible, -ity, -ment)',tip:'Cover the suffix, read the base, then add the suffix back. -tion and -sion say "shun", -ous says "us", -ity says "it-ee". Suffixes also tell you the word class: -tion and -ment make nouns, -ous and -ible make adjectives.',f:w=>w.length>6&&/(tion|sion|ous|ible|able|ity|ment|ance|ence|ism|ise|ize|ive|ally|ical)$/.test(w)},
+ {k:'prefix',n:'Prefixes (un-, dis-, inter-, trans-, sub-, anti-)',tip:'Split off the prefix first and think about what it adds: un-, dis-, in-, non- (not), inter- (between), trans- (across), sub- (under), anti- (against), pre- (before), re- (again).',f:w=>w.length>6&&/^(un|dis|inter|trans|sub|anti|over|under|mis|pre|non|super|counter|multi|im|in|ir|il)/.test(w)},
+ {k:'four',n:'Very long words (4 or more syllables)',tip:'Break the word into syllables, read each chunk with a finger under it, then say the whole word at normal speed. Re-read the sentence to check it makes sense.',f:(w,n)=>n>=4},
+ {k:'names',n:'Names and technical terms',tip:'Names and technical terms often break the usual rules. Look for a pronunciation guide, listen to the word, then practise it three times in a sentence.',f:w=>/^(magnus|crispr|dna|hieroglyph|demotic|ptolemy|champollion|doudna|charpentier|oakland|beane|herc|bronx|algae|algorithms?)/.test(w)}];
+
+const STR=()=>track()==='adv'?STORIES_ADV:STORIES_CORE;
+const CMP=()=>track()==='adv'?COMP_ADV:COMP_CORE;
+const pats=()=>track()==='adv'?[...PATS_ADV,...PATS_CORE.filter(p=>['tion','r','team','end','sight'].includes(p.k))]:PATS_CORE;
+function autoSyl(w){w=w.toLowerCase();if(w.length<=3)return [w];
+  const pm=w.match(/^(trans|inter|under|over|counter|super|anti|sub|dis|mis|non|un)(?=[a-z]{4,})/);if(pm)return [pm[1],...autoSyl(w.slice(pm[1].length))];
+  const sm=w.match(/(ing|ment|ness|ful|less|ly)$/);if(sm&&w.length-sm[1].length>=3&&/[aeiouy]/.test(w.slice(0,-sm[1].length)))return [...autoSyl(w.slice(0,-sm[1].length)),sm[1]];const V='aeiouy',isV=i=>V.includes(w[i])&&!(w[i]==='y'&&i===0);
+  const g=[];for(let i=0;i<w.length;){if(isV(i)){let j=i;while(j<w.length&&isV(j))j++;g.push([i,j]);i=j}else i++}
+  const le=/[^aeiouy]le$/.test(w);
+  if(g.length>1){const L=g[g.length-1];if(!le&&L[0]===w.length-1&&w.endsWith('e'))g.pop();else if(L[0]===w.length-2&&/[^aeiouy](es|ed)$/.test(w)&&!/(ted|ded|ses|ces|ges|zes|xes|shes|ches)$/.test(w))g.pop()}
+  if(g.length<2)return [w];const cuts=[];
+  for(let k=0;k<g.length-1;k++){const a=g[k][1],b=g[k+1][0],cn=w.slice(a,b);let cut;
+    if(cn.length<=1)cut=a;else if(cn.length===2&&/^(ch|sh|th|ph|wh|gh)$/.test(cn))cut=a;else if(/^(ck|tch)/.test(cn))cut=a+(cn.startsWith("tch")?3:2);else if(/(ch|sh|th|ph|wh)$/.test(cn))cut=b-2;else cut=a+1;cuts.push(cut)}
+  if(le)cuts[cuts.length-1]=w.length-3;
+  const out=[];let p=0;[...new Set(cuts)].filter(c=>c>0&&c<w.length).sort((x,y)=>x-y).forEach(c=>{if(c>p){out.push(w.slice(p,c));p=c}});out.push(w.slice(p));return out.filter(Boolean)}
 let pr=null;
-function storyWords(i){return STORIES[i].x.split(' ').map(w=>({d:w.replace(/·/g,''),p:sylOf(w)}))}
+function storyWords(i){return STR()[i].x.split(' ').map(w=>({d:w.replace(/·/g,''),p:sylOf(w)}))}
 function analyse(i,miss){const ws=storyWords(i),uniq=new Map();ws.forEach((w,k)=>{const key=w.p.join('');if(!key)return;const u=uniq.get(key)||{w:key,p:w.p,miss:false};if(miss.has(k))u.miss=true;uniq.set(key,u)});
   const all=[...uniq.values()],missed=all.filter(u=>u.miss);
-  const pats=PATS.map(P=>{const has=all.filter(u=>P.f(u.w,u.p.length)),m=has.filter(u=>u.miss);return {...P,total:has.length,missed:m.map(u=>u.w),rate:has.length?m.length/has.length:0}}).filter(P=>P.missed.length)
+  const ps=pats().map(P=>{const has=all.filter(u=>P.f(u.w,u.p.length)),m=has.filter(u=>u.miss);return {...P,total:has.length,missed:m.map(u=>u.w),rate:has.length?m.length/has.length:0}}).filter(P=>P.missed.length)
     .sort((a,b)=>b.missed.length*(.5+b.rate)-a.missed.length*(.5+a.rate)).slice(0,3);
-  pats.forEach(P=>{P.practice=shuf([...BANK.entries()].filter(([w,p])=>P.f(w,p.length)&&!P.missed.includes(w))).slice(0,6).map(([w,p])=>({w,p}))});
-  const sents=STORIES[i].x.replace(/·/g,'').split(/(?<=[.!?]"?)\s+/).filter(s=>missed.some(u=>s.toLowerCase().split(/[^a-z']+/).includes(u.w)));
-  return {missed:missed.map(u=>({w:u.w,p:u.p})),pats,sents,n:ws.length}}
+  ps.forEach(P=>{P.practice=shuf([...bank().entries()].filter(([w,p])=>P.f(w,p.length)&&!P.missed.includes(w))).slice(0,6).map(([w,p])=>({w,p}))});
+  const sents=STR()[i].x.replace(/·/g,'').split(/(?<=[.!?]"?)\s+/).filter(s=>missed.some(u=>s.toLowerCase().split(/[^a-z']+/).includes(u.w)));
+  return {missed:missed.map(u=>({w:u.w,p:u.p})),pats:ps,sents,n:ws.length}}
 function chunks(p){return `<span class="chunks" style="display:inline-flex">${p.map(s=>`<span class="chunk" style="font-size:calc(var(--rs) * .9);padding:2px 10px">${esc(s)}</span>`).join('')}</span>`}
 function wordChip(x){return `<button class="wchip" data-hw="${esc(x.w)}" aria-label="Hear ${esc(x.w)}">${chunks(x.p)}</button>`}
-function renderPara(){if(st.para&&(!STORIES[st.para.story]||STORIES[st.para.story].t!==st.para.title)){st.para=null;save()}if(!pr)pr={step:st.para?'plan':'pick',s:st.para?st.para.story:0,miss:new Set()};const c=pr,box=$('pbox');
-  if(c.step==='pick'){box.innerHTML=`<h2 style="font-size:32px">Read a story</h2><p class="hint" style="max-width:56ch;font-size:17px">Pick a story you like. Each one mixes short words with longer words of two, three and four syllables. Read it out loud, and the app will find the words that were hard and build a lesson plan from them.</p>
-    ${[...new Set(STORIES.map(s=>s.c))].map(cat=>`<div style="width:100%;text-align:left"><h2 style="font-size:20px;margin:6px 0 10px">${esc(cat)}</h2><div class="stories">${STORIES.map((s,i)=>s.c===cat?`<button class="story" data-ps="${i}" aria-pressed="${i===c.s}">${esc(s.t)}<span>${s.x.split(' ').length} words</span></button>`:'').join('')}</div></div>`).join('')}${micOpts(c,'p')}
+function renderPara(){if(st.para&&(!STR()[st.para.story]||STR()[st.para.story].t!==st.para.title)){st.para=null;save()}if(!pr)pr={step:st.para?'plan':'pick',s:st.para?st.para.story:0,miss:new Set()};const c=pr,box=$('pbox');
+  if(c.step==='pick'){box.innerHTML=`<h2 style="font-size:32px">${track()==='adv'?'Read an article':'Read a story'}</h2><p class="hint" style="max-width:60ch;font-size:17px">${track()==='adv'?'Pick an article. Each is written at a Year 7 to 10 level, with academic words, technical terms and long sentences. Read it out loud, and the app will find the words that were hard and build a lesson plan from them.':'Pick a story you like. Each one mixes short words with longer words of two, three and four syllables. Read it out loud, and the app will find the words that were hard and build a lesson plan from them.'}</p>
+    ${[...new Set(STR().map(s=>s.c))].map(cat=>`<div style="width:100%;text-align:left"><h2 style="font-size:20px;margin:6px 0 10px">${esc(cat)}</h2><div class="stories">${STR().map((s,i)=>s.c===cat?`<button class="story" data-ps="${i}" aria-pressed="${i===c.s}">${esc(s.t)}<span>${s.x.split(' ').length} words</span></button>`:'').join('')}</div></div>`).join('')}${micOpts(c,'p')}
     <div class="ctl"><button class="btn go" id="pgo">Start reading</button>${st.para?'<button class="btn" id="pshow">See last lesson plan</button>':''}</div>`;return}
   const ws=storyWords(c.s);
-  if(c.step==='reading'){box.innerHTML=`${c.live&&(c.recOn||c.autoOn)?'<p class="fb" style="color:var(--coral)">● Listening</p>':''}<div class="count">${esc(STORIES[c.s].t)}</div><div class="timer" id="ptime">0:00</div><p class="pass">${ws.map(w=>esc(w.d)).join(' ')}</p><div class="ctl"><button class="btn ok" id="pdone">I've finished</button></div>`;return}
+  if(c.step==='reading'){box.innerHTML=`${c.live&&(c.recOn||c.autoOn)?'<p class="fb" style="color:var(--coral)">● Listening</p>':''}<div class="count">${esc(STR()[c.s].t)}</div><div class="timer" id="ptime">0:00</div><p class="pass">${ws.map(w=>esc(w.d)).join(' ')}</p><div class="ctl"><button class="btn ok" id="pdone">I've finished</button></div>`;return}
   if(c.step==='mark'){box.innerHTML=`<h2>Which words were hard?</h2>${c.micErr?`<p class="fb" style="color:var(--coral)">${esc(c.micErr)}</p>`:''}${c.audio?`<audio controls src="${c.audio}" style="width:100%;max-width:520px"></audio>`:''}
     <p class="hint" style="max-width:56ch">${c.auto?'Speech recognition marked the words in coral. It can make mistakes, so listen back and tap any word to fix it.':'Tap every word that was misread, skipped, or needed help. Tap again to undo.'}</p>
     <p class="pass">${ws.map((w,i)=>`<button data-pw="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w.d)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="pfin">Make my lesson plan</button></div>`;return}
@@ -486,8 +609,8 @@ function renderPara(){if(st.para&&(!STORIES[st.para.story]||STORIES[st.para.stor
     <div style="display:grid;gap:12px;width:100%">${d.missed.map((x,i)=>`<div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px"><span class="chunks">${x.p.map(s=>`<button class="chunk" data-hw="${esc(s)}">${esc(s)}</button>`).join('')}</span><span class="ctl"><button class="btn" data-pc="${i}">Clap it</button><button class="btn ${d.done&&d.done[x.w]?'ok':''}" data-pk="${i}">${d.done&&d.done[x.w]?'I can read it':'Tick when read'}</button></span></div>`).join('')}</div>
     <div class="ctl"><button class="btn" id="pback">Back to lesson plan</button></div>`;return}
   renderPlan()}
-function renderPlan(){const d=st.para;if(!d){pr.step='pick';renderPara();return}const A=d.an,S=STORIES[d.story];
-  if(!A.missed.length){$('pbox').innerHTML=`<div class="res"><h2 style="font-size:32px">Every word read correctly</h2><p>${d.acc}% accuracy at ${d.wpm} correct words a minute on "${esc(S.t)}". Try another story, or move up to Level 8 for four-syllable words.</p><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pnew">Read another story</button></div></div>`;return}
+function renderPlan(){const d=st.para;if(!d){pr.step='pick';renderPara();return}const A=d.an,S=STR()[d.story];
+  if(!A.missed.length){$('pbox').innerHTML=`<div class="res"><h2 style="font-size:32px">Every word read correctly</h2><p>${d.acc}% accuracy at ${d.wpm} correct words a minute on "${esc(S.t)}". ${track()==='adv'?'Try a harder article, or work on the Advanced skills.':'Try another story, or move up to Level 8 for four-syllable words.'}</p><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pnew">Read another story</button></div></div>`;return}
   const days=[];A.pats.forEach((P,i)=>days.push(`<b>Day ${i+1}: ${esc(P.n)}.</b> Teach the tip, read the practice words out loud, then practise ${P.missed.map(esc).join(', ')}.`));
   days.push(`<b>Day ${days.length+1}: Review.</b> Use "Practise my words" for all ${A.missed.length} words, then read these sentences from the story until they sound smooth.`);
   days.push(`<b>Day ${days.length+1}: Re-read.</b> Read "${esc(S.t)}" again and compare the score with today's.`);
@@ -497,7 +620,7 @@ function renderPlan(){const d=st.para;if(!d){pr.step='pick';renderPara();return}
   ${A.pats.map((P,i)=>`<div class="card"><div class="count">Focus ${i+1}: missed ${P.missed.length} of ${P.total}</div><h2>${esc(P.n)}</h2><p>${esc(P.tip)}</p><p class="hint">Missed in the story:</p><div class="wchips">${A.missed.filter(x=>P.missed.includes(x.w)).map(wordChip).join('')}</div>${P.practice.length?`<p class="hint">More words to practise:</p><div class="wchips">${P.practice.map(wordChip).join('')}</div>`:''}</div>`).join('')}
   <div><h2>5-day plan, 10 to 15 minutes a day</h2><ol>${days.map(x=>`<li>${x}</li>`).join('')}</ol>${A.sents.length?`<p class="hint">Sentences to re-read:</p><ul>${A.sents.map(s=>`<li class="rd">${esc(s)}</li>`).join('')}</ul>`:''}</div>
   <div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pprac">Practise my words</button><button class="btn" id="pcopy">Copy plan</button><button class="btn" id="pnew">Read another story</button></div></div>`}
-function planText(){const d=st.para,A=d.an,S=STORIES[d.story];return [`Lesson plan from "${S.t}" (${d.date})`,`${d.acc}% read correctly, ${d.wpm} correct words a minute.`,`Hard words: ${A.missed.map(x=>x.p.join('-')).join(', ')}`,'',...A.pats.map((P,i)=>`Focus ${i+1}: ${P.n}\n${P.tip}\nMissed: ${P.missed.join(', ')}\nPractise: ${P.practice.map(x=>x.w).join(', ')}`),'',`Sentences to re-read:\n${A.sents.join('\n')}`].join('\n')}
+function planText(){const d=st.para,A=d.an,S=STR()[d.story];return [`Lesson plan from "${S.t}" (${d.date})`,`${d.acc}% read correctly, ${d.wpm} correct words a minute.`,`Hard words: ${A.missed.map(x=>x.p.join('-')).join(', ')}`,'',...A.pats.map((P,i)=>`Focus ${i+1}: ${P.n}\n${P.tip}\nMissed: ${P.missed.join(', ')}\nPractise: ${P.practice.map(x=>x.w).join(', ')}`),'',`Sentences to re-read:\n${A.sents.join('\n')}`].join('\n')}
 let ptick=null;
 function paraClick(b){const c=pr,d=b.dataset;
   if(d.ps!=null){c.s=+d.ps;renderPara();const e=$('pgo');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});return true}
@@ -507,13 +630,13 @@ function paraClick(b){const c=pr,d=b.dataset;
   if(d.pk!=null){const x=st.para.missed[+d.pk];st.para.done=st.para.done||{};if(!st.para.done[x.w]){st.para.done[x.w]=true;st.learned[x.w]=true;earn(1);say('Great! '+x.w)}renderPara();return true}
   const a={pgo:async()=>{c.miss=new Set();c.auto=false;c.audio=null;c.micErr='';if(c.recOn||c.autoOn)await startMic(c);c.t0=Date.now();c.step='reading';renderPara();clearInterval(ptick);ptick=setInterval(()=>{const e=$('ptime');if(!e){clearInterval(ptick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
     pdone:()=>{clearInterval(ptick);c.secs=(Date.now()-c.t0)/1000;b.disabled=true;b.textContent='One moment';stopMic(()=>{autoMark(c,storyWords(c.s).map(w=>w.d).join(' '));c.step='mark';renderPara()},c)},
-    pfin:()=>{const an=analyse(c.s,c.miss),n=an.n;st.para={date:todayStr(),story:c.s,title:STORIES[c.s].t,acc:Math.round((1-c.miss.size/n)*100),wpm:Math.round((n-c.miss.size)/Math.max(c.secs,1)*60),missed:an.missed,an,done:{}};earn(2);save();c.step='plan';renderPara()},
+    pfin:()=>{const an=analyse(c.s,c.miss),n=an.n;st.para={date:todayStr(),story:c.s,title:STR()[c.s].t,acc:Math.round((1-c.miss.size/n)*100),wpm:Math.round((n-c.miss.size)/Math.max(c.secs,1)*60),missed:an.missed,an,done:{}};earn(2);save();c.step='plan';renderPara()},
     pshow:()=>{c.step='plan';renderPara()},pnew:()=>{c.step='pick';renderPara()},pprac:()=>{c.step='practice';renderPara()},pback:()=>{c.step='plan';renderPara()},
     pcopy:()=>{try{navigator.clipboard.writeText(planText()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(e){b.textContent='Copy failed'}}};
   if(a[b.id]){a[b.id]();return true}return false}
 
 /* ---------- comprehension (Year 4+) ---------- */
-const COMP=[
+const COMP_CORE=[
  {id:'mainkey',n:'Use key details to find the main idea',y:'Year 4',tip:'The main idea is the big point that all the details share. Ask yourself: what are all of these sentences about?',qs:[
   ['Bees carry pollen from flower to flower.|Without bees, many fruits would not grow.|Bees make honey that people eat.','Choose the main idea that ties all the details together.',['Bees are important to people and plants.','Honey is sweet.','Flowers come in many colours.'],'Every detail shows a way bees help plants or people. The other choices match one detail or none.'],
   ['Some deserts are covered in sand dunes.|Other deserts are rocky and flat.|Antarctica is a desert made of ice.','Choose the main idea that ties all the details together.',['Deserts can look very different.','Antarctica is very cold.','Sand dunes move in the wind.'],'All three details describe a different kind of desert.'],
@@ -578,9 +701,9 @@ let cs=null,ctick=null;
 const tapText=t=>t.split(' ').map(w=>`<button class="tw" data-tw="${esc(clean(w))}">${esc(w)}</button>`).join(' ');
 function cscore(id){st.comp=st.comp||{};return st.comp[id]=st.comp[id]||{s:0,n:0,c:0}}
 function renderComp(){const box=$('compbox');
-  if(!cs){box.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px"><div><h2 style="font-size:clamp(28px,4vw,36px)">Understand what you read</h2><p class="hint">Year 4 to 6 reading skills. Answer questions to raise your score to 100. Tap any word to hear it.</p></div></div>
-    <div class="skills">${COMP.map(k=>{const r=cscore(k.id);return `<button class="skill card" data-sk="${k.id}"><span class="count">${esc(k.y)}</span><b>${esc(k.n)}</b><span class="meter"><span style="width:${r.s}%"></span></span><span class="hint">${r.s>=100?'Mastered':r.s>=80?'Excellent':r.n?'Score '+r.s+' of 100':'Not started'}</span></button>`}).join('')}</div>`;return}
-  const k=COMP.find(x=>x.id===cs.id),q=k.qs[cs.order[cs.i]],r=cscore(k.id),list=q[0].includes('|');
+  if(!cs){box.innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:16px"><div><h2 style="font-size:clamp(28px,4vw,36px)">${track()==='adv'?'Advanced reading skills':'Understand what you read'}</h2><p class="hint">${track()==='adv'?'Year 7 to 10':'Year 4 to 6'} reading skills. Answer questions to raise your score to 100. Tap any word to hear it.</p></div></div>
+    <div class="skills">${CMP().map(k=>{const r=cscore(k.id);return `<button class="skill card" data-sk="${k.id}"><span class="count">${esc(k.y)}</span><b>${esc(k.n)}</b><span class="meter"><span style="width:${r.s}%"></span></span><span class="hint">${r.s>=100?'Mastered':r.s>=80?'Excellent':r.n?'Score '+r.s+' of 100':'Not started'}</span></button>`}).join('')}</div>`;return}
+  const k=CMP().find(x=>x.id===cs.id),q=k.qs[cs.order[cs.i]],r=cscore(k.id),list=q[0].includes('|');
   box.innerHTML=`<div class="ctl" style="justify-content:space-between;margin-bottom:14px"><button class="btn" id="cback">All skills</button><span class="count">${esc(k.y)}: ${esc(k.n)}</span></div>
   <div class="cgrid"><div class="card" style="display:grid;gap:16px">
    <details><summary style="cursor:pointer;font-weight:600;color:var(--blue)">Learn with a tip</summary><p>${esc(k.tip)}</p></details>
@@ -591,25 +714,31 @@ function renderComp(){const box=$('compbox');
    <div class="ctl" style="justify-content:flex-start"><button class="btn" id="cread">Read it to me</button><button class="btn" id="cans">Read the answers</button></div></div>
   <div class="cside"><div class="stat"><strong>${r.n}</strong>questions answered</div><div class="stat"><strong id="cclock">0:00</strong>time this session</div><div class="stat"><strong>${r.s}</strong>score out of 100</div></div></div>`;
   clearInterval(ctick);ctick=setInterval(()=>{const e=$('cclock');if(!e){clearInterval(ctick);return}const s=Math.floor((Date.now()-cs.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000)}
-function startSkill(id){const k=COMP.find(x=>x.id===id);cs={id,order:shuf(k.qs.map((_,i)=>i)),i:0,t0:Date.now()};newCq();renderComp()}
-function newCq(){const q=COMP.find(x=>x.id===cs.id).qs[cs.order[cs.i]];cs.opts=shuf(q[2]);cs.done=false;cs.pick=-1}
+function startSkill(id){const k=CMP().find(x=>x.id===id);cs={id,order:shuf(k.qs.map((_,i)=>i)),i:0,t0:Date.now()};newCq();renderComp()}
+function newCq(){const q=CMP().find(x=>x.id===cs.id).qs[cs.order[cs.i]];cs.opts=shuf(q[2]);cs.done=false;cs.pick=-1}
 function compClick(b){const d=b.dataset;
   if(d.sk){startSkill(d.sk);return true}
   if(d.tw){say(d.tw,st.set.rate*.85);return true}
-  if(d.co!=null&&cs&&!cs.done){const k=COMP.find(x=>x.id===cs.id),q=k.qs[cs.order[cs.i]],r=cscore(k.id),i=+d.co;cs.pick=i;cs.done=true;cs.ok=cs.opts[i]===q[2][0];r.n++;
+  if(d.co!=null&&cs&&!cs.done){const k=CMP().find(x=>x.id===cs.id),q=k.qs[cs.order[cs.i]],r=cscore(k.id),i=+d.co;cs.pick=i;cs.done=true;cs.ok=cs.opts[i]===q[2][0];r.n++;
     if(cs.ok){r.c++;r.s=Math.min(100,r.s+(r.s<50?15:r.s<80?10:5));earn(1);say('Correct!')}else{r.s=Math.max(0,r.s-Math.max(5,Math.round(r.s*.15)));say('Not quite. The answer is: '+q[2][0])}
     save();renderComp();return true}
-  const q=cs&&COMP.find(x=>x.id===cs.id).qs[cs.order[cs.i]];
+  const q=cs&&CMP().find(x=>x.id===cs.id).qs[cs.order[cs.i]];
   const a={cback:()=>{cs=null;clearInterval(ctick);renderComp()},cnext:()=>{if(++cs.i>=cs.order.length){cs.order=shuf(cs.order);cs.i=0}newCq();renderComp()},
     cread:()=>sayQueue([...(q[0]?q[0].split('|').map(t=>({t,gap:400})):[]),{t:q[1]}]),cans:()=>sayQueue(cs.opts.map((o,i)=>({t:`${i+1}. ${o}`,gap:400})))};
   if(a[b.id]){a[b.id]();return true}return false}
 
 /* ---------- progress ---------- */
-function renderProg(){const all=LEVELS.flatMap(l=>l.words.map(w=>w.w));const n=all.filter(w=>st.learned[w]).length;
+function renderProg(){if(track()==='adv'){const C=CMP().map(k=>({k,r:cscore(k.id)})),m=C.filter(x=>x.r.s>=80).length,d=st.para;
+  $('pstats').innerHTML=`<div class="stat"><strong>${st.stars}</strong>stars earned</div><div class="stat"><strong>${m}</strong>of ${C.length} skills at 80 or more</div><div class="stat"><strong>${d?d.acc+'%':'–'}</strong>accuracy on the last article</div><div class="stat"><strong>${streak()}</strong>${streak()===1?'day':'days'} in a row</div>`;
+  $('pbh').textContent='Advanced skills';$('plh').textContent='Hard words practised';
+  $('pbars').innerHTML=C.map(({k,r})=>`<div class="bar"><b style="font-weight:600">${esc(k.n.split(' ').slice(0,2).join(' '))}</b><div><span style="width:${r.s}%"></span></div><em>${r.s} / 100</em></div>`).join('');
+  const ls=d&&d.done?Object.keys(d.done):[];$('plist').innerHTML=ls.length?ls.map(w=>`<span>${esc(w)}</span>`).join(''):'<p class="hint">Read an article, then tick words in "Practise my words" and they will show up here.</p>';return}
+  $('pbh').textContent='Words learned by level';$('plh').textContent='Words you can read';
+  const all=LEVELS.flatMap(l=>l.words.map(w=>w.w));const n=all.filter(w=>st.learned[w]).length;
   $('pstats').innerHTML=`<div class="stat"><strong>${st.stars}</strong>stars earned</div><div class="stat"><strong>${n}</strong>of ${all.length} words learned</div><div class="stat"><strong>${Object.keys(st.read).length}</strong>sentences read</div><div class="stat"><strong>${streak()}</strong>${streak()===1?'day':'days'} in a row</div>`+(st.diag?`<div class="stat"><strong>${esc(LEVELS[st.diag.level].name.replace('Level ','L'))}</strong>starting point from check on ${esc(st.diag.date)}</div>`:'');
   $('pbars').innerHTML=LEVELS.map(l=>{const k=l.words.filter(w=>st.learned[w.w]).length,pc=Math.round(k/l.words.length*100);
     return `<div class="bar"><b style="font-weight:600">${l.name}</b><div><span style="width:${pc}%"></span></div><em>${k} / ${l.words.length}</em></div>`}).join('');
-  const cm=COMP.map(k=>({k,r:cscore(k.id)})).filter(x=>x.r.n);$('pbars').insertAdjacentHTML('beforeend',cm.length?'<h2 style="margin-top:16px">Understanding skills</h2>'+cm.map(({k,r})=>`<div class="bar"><b style="font-weight:600">${esc(k.n.split(' ').slice(0,3).join(' '))}</b><div><span style="width:${r.s}%"></span></div><em>${r.s} / 100</em></div>`).join(''):'');
+  const cm=CMP().map(k=>({k,r:cscore(k.id)})).filter(x=>x.r.n);$('pbars').insertAdjacentHTML('beforeend',cm.length?'<h2 style="margin-top:16px">Understanding skills</h2>'+cm.map(({k,r})=>`<div class="bar"><b style="font-weight:600">${esc(k.n.split(' ').slice(0,3).join(' '))}</b><div><span style="width:${r.s}%"></span></div><em>${r.s} / 100</em></div>`).join(''):'');
   const ls=Object.keys(st.learned);$('plist').innerHTML=ls.length?ls.map(w=>`<span>${esc(w)}</span>`).join(''):'<p class="hint">Words you blend and mark as read will show up here.</p>'}
 
 function render(){renderHead();({check:renderCheck,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,comp:renderComp,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
@@ -640,6 +769,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(act[b.id])act[b.id]()});
 const num=(id,k,f)=>$(id).addEventListener('input',e=>{st.set[k]=f(e.target.value);applySet();save()});
 num('ssize','size',Number);num('sls','ls',Number);num('slh','lh',Number);num('srate','rate',Number);
+function switchTo(id){if(synth)synth.cancel();save();prof.cur=id;saveProf();st=load();if(!st.diag&&track()==='core'&&!st.para)st.tab='check';pr=null;cs=null;ck=null;quiz=null;applySet();render()}
+$('who').addEventListener('change',e=>switchTo(e.target.value));
+$('stren').addEventListener('click',()=>{const v=$('stname').value.trim();if(!v)return;curProf().name=v.slice(0,40);saveProf();renderHead()});
+$('stadd').addEventListener('click',()=>{const v=$('stnew').value.trim()||('Student '+(prof.list.length+1));const id='s'+Date.now().toString(36);prof.list.push({id,name:v.slice(0,40),track:$('sttrack').value});$('stnew').value='';switchTo(id)});
 $('sfont').addEventListener('change',e=>{st.set.font=e.target.value;applySet();save()});
 $('svoice').addEventListener('change',e=>{st.set.voice=e.target.value;save();say('Hello! Let us read.')});
 $('sruler').addEventListener('change',e=>{st.set.ruler=e.target.checked;applySet();save()});
@@ -648,7 +781,7 @@ $('cbox').addEventListener('change',e=>{if(!ck)return;if(e.target.id==='crec')ck
 $('rsent').addEventListener('pointermove',e=>{if(!st.set.ruler)return;const r=$('rsent').getBoundingClientRect(),ru=$('ruler');if(ru)ru.style.top=(e.clientY-r.top)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden){$('panel').hidden=true;$('gear').focus()}});
 
-function start(seed){st=load(seed);if(!st.diag)st.tab='check';if(!synth)$('nospeech').hidden=false;else{loadVoices();synth.onvoiceschanged=loadVoices}applySet();render()}
+function start(seed){st=load(seed);if(!st.diag&&track()==='core')st.tab='check';if(!synth)$('nospeech').hidden=false;else{loadVoices();synth.onvoiceschanged=loadVoices}applySet();render()}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

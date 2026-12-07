@@ -15,6 +15,13 @@ A learn-to-read web app for early, struggling and dyslexic readers. It is a sing
 - **My progress**: stars, a daily streak and words learned per level.
 - **Reading settings**: font (Andika, Lexend, Atkinson Hyperlegible), text size, letter and line spacing, page tint, speech speed and voice.
 
+## Students and tracks
+
+Reading settings has a Students section. Each student has their own progress and settings on the device, and one of two tracks:
+
+- **Learn to read**: sounds, blending, syllables, Levels 1 to 8, teen-interest stories and Year 4 to 6 comprehension.
+- **Advanced reading (Years 7 to 10)**: 15 non-fiction articles for teenagers (sport science, gaming and technology, science, culture and history, debates) with the same read-aloud marking and lesson plans, word analysis for roots, prefixes, suffixes and very long words, and 10 advanced skills (central idea, evidence, bias, persuasive techniques, tone, Greek and Latin roots, academic vocabulary, connectives, arguments and fallacies, theme and point of view).
+
 ## Run it
 
 Open `index.html` in a browser, or serve the folder with any static server:
