@@ -6,7 +6,7 @@ A learn-to-read web app for early, struggling and dyslexic readers. It is a sing
 
 - **Reading check**: letter sounds, word reading and a timed page read aloud. It sets a starting level and a help plan.
 - **Sounds**: 34 letter and letter-team tiles with pictures and example words.
-- **Blend words**: tap each sound, then blend the tiles into a word (4 levels).
+- **Blend words**: tap each sound or syllable, then blend the tiles into a word. Levels 1 to 4 are one-syllable words (short a, short vowels, sh/ch/th/ck, vowel teams). Levels 5 to 8 are two-syllable words, two-syllable words with letter teams, three-syllable words and four-syllable words. Finishing a level offers the next one.
 - **Syllables**: clap through longer words part by part.
 - **Read**: sentences read aloud with word highlighting, plus an optional reading ruler.
 - **Listen and pick**: hear a word and choose the one that matches.

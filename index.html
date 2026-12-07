@@ -48,6 +48,8 @@ section[hidden]{display:none}
 .tile{--c:var(--blue);display:inline-grid;place-items:center;min-width:56px;height:64px;padding:0 10px;border-radius:14px;border:0;background:var(--c);color:#fff;font-family:var(--rf);font-size:34px;font-weight:700;box-shadow:inset 0 -6px 0 #0003,inset 0 2px 0 #fff5,0 4px 0 #0002;transition:transform .15s}
 .tile:active{transform:translateY(2px)}
 .tile.v{--c:var(--coral)}.tile.t{--c:var(--gold);color:#1d2540}.tile.d{--c:var(--plum)}
+.tile.s{--c:var(--blue);color:#fff}.tile.s:nth-child(even){--c:var(--coral)}.tile.s.big{font-size:clamp(28px,6vw,52px);padding:0 18px}
+.lvn{flex-basis:100%;font-size:14px;opacity:.9}
 .tile.on{outline:4px solid var(--ink);outline-offset:3px}
 .tile.big{min-width:clamp(64px,14vw,104px);height:clamp(76px,16vw,120px);font-size:clamp(40px,8vw,68px);border-radius:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
@@ -142,7 +144,7 @@ h2{font-size:24px;line-height:1.15;margin:0 0 6px}
       <div class="row" id="brow"></div>
       <p class="word rd" id="bword" style="visibility:hidden"></p>
       <p class="hint">Tap each tile to hear its sound, then blend them into a word.</p>
-      <div class="ctl"><button class="btn" id="bprev">Back</button><button class="btn go" id="bgo">Blend it</button><button class="btn ok" id="bok">I can read it</button><button class="btn" id="bnext">Next word</button></div>
+      <div class="ctl"><button class="btn" id="bprev">Back</button><button class="btn go" id="bgo">Blend it</button><button class="btn ok" id="bok">I can read it</button><button class="btn" id="bnext">Next word</button><button class="btn go" id="bup" hidden></button></div>
     </div>
   </section>
 
@@ -207,7 +209,11 @@ const CK_SND=['m','s','t','a','i','o','sh','ch','ee','ai'];
 const PAGES=['Sam has a cat. The cat is fat. The cat sat on a mat. Sam has a map. The map is in a bag. The cat ran to the bag. Sam sat and had jam.',
  'Ben has a red pen and a dog. The dog is big. It can run in the sun. Ben and the dog got on a bus. The bus did not stop. Ben fed the dog a bun. The dog had a nap on the bed.',
  'Chip the chick sat on a ship. A fish swam up to the ship. "Can I fish?" said Chip. A duck went past with a sock. The duck said, "Shush! I can see a fish!" Chip and the duck had lunch in the shop.',
- 'A goat in a red coat sat in a boat. The rain fell on the sea. A snail sat on the boat too. "I see the moon," said the goat. The snail had wet feet. The goat and the snail went to sleep under a tree.'];
+ 'A goat in a red coat sat in a boat. The rain fell on the sea. A snail sat on the boat too. "I see the moon," said the goat. The snail had wet feet. The goat and the snail went to sleep under a tree.',
+ 'Pam has a kitten. The kitten sleeps in a basket. Pam and the kitten went on a picnic at sunset. Pam had a muffin. The kitten sat on a napkin. Then the kitten ran off with a button!',
+ 'A monkey and a chicken went out in the sunshine. They had pancakes and cupcakes. Then the rain came down. "Look up!" said the monkey. There was a big rainbow. The chicken kicked the football over the rainbow.',
+ 'An elephant and a kangaroo went to the market. The elephant got a banana and a tomato. The kangaroo got an umbrella. A butterfly landed on the umbrella. "What a beautiful animal," said the kangaroo. Then they went home together.',
+ 'There was a celebration at the zoo. The alligator brought a watermelon. The caterpillar brought macaroni. A helicopter flew over the zoo with a banner. Everybody watched the celebration on television. It was a fantastic afternoon.'];
 const LEVELS=[
  {name:'Level 1',sub:'Short a',words:[['c,a,t','🐱'],['m,a,p','🗺️'],['h,a,t','🎩'],['p,a,n','🍳'],['b,a,g','👜'],['r,a,t','🐀'],['v,a,n','🚐'],['j,a,m','🍯']],
   sents:['Sam has a cat.','The cat sat on a map.','A rat ran to the van.']},
@@ -216,7 +222,15 @@ const LEVELS=[
  {name:'Level 3',sub:'sh ch th ck',words:[['sh,i,p','🚢'],['f,i,sh','🐟'],['ch,i,p','🍟'],['ch,i,ck','🐤'],['b,a,th','🛁'],['d,u,ck','🦆'],['sh,o,p','🏪'],['s,o,ck','🧦']],
   sents:['The fish is in the dish.','A duck sat on the ship.','Chip the chick can run.']},
  {name:'Level 4',sub:'Vowel teams',words:[['r,ai,n','🌧️'],['b,oa,t','⛵'],['t,r,ee','🌳'],['m,oo,n','🌙'],['f,ee,t','🦶'],['c,oa,t','🧥'],['s,n,ai,l','🐌'],['g,oa,t','🐐']],
-  sents:['The goat has a coat.','A snail sat in the rain.','I see the moon from the boat.']}
+  sents:['The goat has a coat.','A snail sat in the rain.','I see the moon from the boat.']},
+ {name:'Level 5',sub:'Two syllables',syl:1,words:[['rab,bit','🐰'],['bas,ket','🧺'],['pen,cil','✏️'],['sun,set','🌅'],['muf,fin','🧁'],['kit,ten','🐱'],['mag,net','🧲'],['but,ton','🔘'],['ten,nis','🎾']],
+  sents:['The kitten sat in a basket.','Dad has a muffin and a pencil.','We had a picnic at sunset.']},
+ {name:'Level 6',sub:'Two syllables with letter teams',syl:1,words:[['rain,bow','🌈'],['sun,shine','🌞'],['cup,cake','🧁'],['foot,ball','🏈'],['teach,er','🧑‍🏫'],['mon,key','🐒'],['pan,cake','🥞'],['chick,en','🐔'],['rock,et','🚀']],
+  sents:['A monkey sat on a rocket.','I see a rainbow in the sunshine.','The chicken ate a pancake.']},
+ {name:'Level 7',sub:'Three syllables',syl:1,words:[['ba,na,na','🍌'],['but,ter,fly','🦋'],['di,no,saur','🦕'],['el,e,phant','🐘'],['to,ma,to','🍅'],['com,pu,ter','💻'],['um,brel,la','☂️'],['kan,ga,roo','🦘']],
+  sents:['The elephant had a banana.','A butterfly sat on my umbrella.','The kangaroo jumped over the tomato.']},
+ {name:'Level 8',sub:'Four syllables',syl:1,words:[['hel,i,cop,ter','🚁'],['cat,er,pil,lar','🐛'],['wa,ter,mel,on','🍉'],['al,li,ga,tor','🐊'],['mac,a,ro,ni','🍝'],['tel,e,vi,sion','📺'],['cel,e,bra,tion','🎉'],['ac,cor,di,on','🪗']],
+  sents:['A caterpillar ate the watermelon.','The alligator saw a helicopter.','We had macaroni at the celebration.']}
 ].map(l=>({...l,words:l.words.map(([s,p])=>({parts:s.split(','),w:s.split(',').join(''),pic:p}))}));
 const SYL=[[['rab','bit'],'🐰'],[['bas','ket'],'🧺'],[['pen','cil'],'✏️'],[['sun','set'],'🌅'],[['pic','nic'],'🧺'],[['ba','na','na'],'🍌'],[['but','ter','fly'],'🦋'],[['di','no','saur'],'🦕'],[['el','e','phant'],'🐘'],[['hel','i','cop','ter'],'🚁']];
 const TINTS=[['yellow','#fff3c4'],['cream','#fbf3e4'],['blue','#dcebff'],['green','#dff3df'],['peach','#ffe3d3'],['white','#ffffff']];
@@ -254,7 +268,7 @@ function streak(){const set=new Set(st.days);let d=new Date(),n=0;const f=x=>x.g
   if(!set.has(f(d)))d.setDate(d.getDate()-1);while(set.has(f(d))){n++;d.setDate(d.getDate()-1)}return n}
 
 /* ---------- header ---------- */
-function renderHead(){$('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===st.level}" title="${l.sub}">${l.name}</button>`).join('');
+function renderHead(){$('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===st.level}" aria-label="${l.name}: ${l.sub}" title="${l.sub}">${i+1}</button>`).join('')+`<span class="lvn">${esc(lvl().name)}: ${esc(lvl().sub)}</span>`;
   $('tabs').innerHTML=TABS.map(([id,n])=>`<button role="tab" data-tab="${id}" aria-selected="${id===st.tab}">${n}</button>`).join('');
   TABS.forEach(([id])=>{$(id).hidden=id!==st.tab})}
 
@@ -269,19 +283,21 @@ function hearSound(){const [g,w]=SOUNDS[st.si];sayQueue([{t:SND[g],r:st.set.rate
 const lvl=()=>LEVELS[st.level];
 function renderBlend(){const ws=lvl().words;st.bi%=ws.length;const w=ws[st.bi];
   $('bcount').textContent=`${lvl().name}: word ${st.bi+1} of ${ws.length}`;$('bpic').textContent=w.pic;$('bpic').style.visibility='hidden';
-  $('brow').className='row';$('brow').innerHTML=w.parts.map((g,i)=>`<button class="tile big ${kind(g)}" data-bp="${i}">${esc(g)}</button>`).join('');
-  $('bword').textContent=w.w;$('bword').style.visibility='hidden';$('bok').disabled=!!st.learned[w.w];$('bok').textContent=st.learned[w.w]?'Learned':'I can read it'}
+  $('brow').className='row';$('brow').innerHTML=w.parts.map((g,i)=>`<button class="tile big ${lvl().syl?'s':kind(g)}" data-bp="${i}">${esc(g)}</button>`).join('');
+  $('bword').textContent=w.w;$('bword').style.visibility='hidden';$('bok').disabled=!!st.learned[w.w];$('bok').textContent=st.learned[w.w]?'Learned':'I can read it';
+  const up=ws.every(x=>st.learned[x.w])&&st.level<LEVELS.length-1;$('bup').hidden=!up;if(up)$('bup').textContent=`Move up to ${LEVELS[st.level+1].name}`}
 function blendIt(){const w=lvl().words[st.bi],tiles=[...$('brow').children];
-  sayQueue([...w.parts.map(g=>({t:SND[g],r:st.set.rate*.8,gap:300})),{t:w.w,r:st.set.rate*.7,gap:200},{t:w.w}],i=>{
+  sayQueue([...w.parts.map(g=>({t:SND[g]||g,r:st.set.rate*.8,gap:300})),{t:w.w,r:st.set.rate*.7,gap:200},{t:w.w}],i=>{
     tiles.forEach((t,j)=>t.classList.toggle('on',j===i));
     if(i===w.parts.length){$('brow').classList.add('joined');tiles.forEach(t=>t.classList.add('on'))}
   },()=>{tiles.forEach(t=>t.classList.remove('on'));$('bword').style.visibility='visible';$('bpic').style.visibility='visible'})}
 
 /* ---------- syllables ---------- */
-function renderSyl(){const [parts,p]=SYL[st.yi];$('ycount').textContent=`Word ${st.yi+1} of ${SYL.length}`;$('ypic').textContent=p;
+const sylList=()=>lvl().syl?lvl().words.map(w=>[w.parts,w.pic]):SYL;
+function renderSyl(){const L=sylList();st.yi%=L.length;const [parts,p]=L[st.yi];$('ycount').textContent=`${lvl().syl?lvl().name+': w':'W'}ord ${st.yi+1} of ${L.length}`;$('ypic').textContent=p;
   $('ychunks').innerHTML=parts.map((c,i)=>`<button class="chunk" data-yc="${i}">${esc(c)}</button>`).join('');
   $('yclaps').innerHTML=parts.map(()=>'<i></i>').join('')}
-function clapIt(){const [parts]=SYL[st.yi],ch=[...$('ychunks').children],cl=[...$('yclaps').children];
+function clapIt(){const [parts]=sylList()[st.yi],ch=[...$('ychunks').children],cl=[...$('yclaps').children];
   sayQueue([...parts.map(c=>({t:c,r:st.set.rate*.8,gap:350})),{t:parts.join('')}],i=>{
     ch.forEach((c,j)=>c.classList.toggle('on',j===i));if(cl[i])cl[i].classList.add('on');if(i===parts.length)ch.forEach(c=>c.classList.add('on'))
   },()=>{ch.forEach(c=>c.classList.remove('on'));const w=parts.join('');if(!st.learned[w]){st.learned[w]=true;earn(1)}})}
@@ -313,18 +329,18 @@ function newCheck(){const g=SOUNDS.map(x=>x[0]);
   const snd=CK_SND.map(a=>({a,o:shuf([a,...shuf(g.filter(x=>x!==a&&x.length===a.length)).slice(0,3)])}));
   const words=LEVELS.flatMap((l,li)=>[0,3,6].map(k=>{const w=l.words[k];return {li,a:w.w,o:shuf([w,...shuf(l.words.filter(x=>x!==w)).slice(0,2)]).map(x=>({w:x.w,pic:x.pic}))}}));
   ck={step:'intro',i:0,snd,words,sr:[],wr:[],t0:0,secs:0,miss:new Set()}}
-function place(){const ok=LEVELS.map((_,li)=>ck.wr.filter((r,i)=>ck.words[i].li===li&&r).length>=2);let p=0;while(p<4&&ok[p])p++;return p}
+function place(){const ok=LEVELS.map((_,li)=>ck.wr.filter((r,i)=>ck.words[i].li===li&&r).length>=2);let p=0;while(p<LEVELS.length&&ok[p])p++;return p}
 function renderCheck(){if(!ck)newCheck();const c=ck,box=$('cbox');
   if(c.step==='intro'){box.innerHTML=`<h2 style="font-size:32px">Let's find the best place to start</h2><p class="hint" style="max-width:52ch;font-size:17px">This check takes about 5 minutes and has 3 parts: letter sounds, single words, and a short page to read out loud. A grown-up can sit beside the reader to help mark the page. There are no wrong answers here, only a starting point.</p>${st.diag?`<p class="hint">Last check: ${esc(st.diag.date)}, starting point ${esc(LEVELS[st.diag.level].name)}.</p>`:''}<div class="ctl"><button class="btn go" id="cstart">Start the check</button>${st.diag?'<button class="btn" id="cshow">See last results</button>':''}</div>`;return}
   if(c.step==='snd'){const it=c.snd[c.i];box.innerHTML=`<div class="count">Part 1 of 3: sounds. ${c.i+1} of ${c.snd.length}</div><button class="speak" id="csay">Hear the sound</button><p class="fb">Which tile makes that sound?</p><div class="row">${it.o.map(g=>`<button class="tile big ${kind(g)}" data-ca="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
-  if(c.step==='word'){const it=c.words[c.i];box.innerHTML=`<div class="count">Part 2 of 3: words. ${c.i+1} of ${c.words.length}</div><p class="word rd" style="font-size:calc(var(--rs) * 2)">${esc(it.a)}</p><p class="fb">Read the word, then tap its picture.</p><div class="opts pics">${it.o.map(o=>`<button class="opt" data-ca="${esc(o.w)}" aria-label="picture choice">${o.pic}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
-  const pl=Math.max(0,Math.min(place(),4)-1),words=PAGES[pl].split(' ');c.pl=pl;
+  if(c.step==='word'){const it=c.words[c.i];box.innerHTML=`<div class="count">Part 2 of 3: words. ${esc(LEVELS[it.li].name)}, word ${c.i%3+1} of 3</div><p class="word rd" style="font-size:calc(var(--rs) * 2)">${esc(it.a)}</p><p class="fb">Read the word, then tap its picture.</p><div class="opts pics">${it.o.map(o=>`<button class="opt" data-ca="${esc(o.w)}" aria-label="picture choice">${o.pic}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
+  const pl=Math.max(0,Math.min(place(),LEVELS.length)-1),words=PAGES[pl].split(' ');c.pl=pl;
   if(c.step==='page'){box.innerHTML=`<div class="count">Part 3 of 3: read a page (${esc(LEVELS[pl].name)})</div>${c.t0?`<div class="timer" id="ctime">0:00</div><p class="pass">${esc(PAGES[pl])}</p><div class="ctl"><button class="btn ok" id="cdone">I've finished</button></div>`:`<p class="hint" style="max-width:50ch;font-size:17px">Read the page out loud at your own pace. The page appears when you press Start, and a timer runs while you read.</p>${micOpts()}<div class="ctl"><button class="btn go" id="cgo">Start reading</button></div>`}`;
     if(c.t0&&(c.recOn||c.autoOn)&&c.live)box.insertAdjacentHTML('afterbegin','<p class="fb" style="color:var(--coral)">● Listening</p>');return}
   if(c.step==='mark'){box.innerHTML=`<h2>Which words were tricky?</h2>${c.micErr?`<p class="fb" style="color:var(--coral)">${esc(c.micErr)}</p>`:''}${c.audio?`<audio controls src="${c.audio}" style="width:100%;max-width:520px"></audio>`:''}<p class="hint" style="max-width:56ch">${c.auto?'Speech recognition marked the words in coral as not heard. It can make mistakes, so listen back and tap any word to fix it.':'Tap every word that was missed, misread, or needed help. Tap again to undo. If every word was right, just press Done.'}</p><p class="pass">${words.map((w,i)=>`<button data-cm="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="cfin">Done</button></div>`;return}
   renderResult()}
 function finishCheck(){const c=ck,words=PAGES[c.pl].split(' '),n=words.length,p=place(),acc=1-c.miss.size/n,wpm=Math.round((n-c.miss.size)/Math.max(c.secs,1)*60);
-  const sndOk=c.sr.filter(Boolean).length;let level=p===0?0:Math.min(p,3);if(p>0&&p<4&&acc<.9)level=c.pl;
+  const sndOk=c.sr.filter(Boolean).length;let level=p===0?0:Math.min(p,LEVELS.length-1);if(p>0&&p<LEVELS.length&&acc<.9)level=c.pl;
   st.diag={date:todayStr(),snd:sndOk,sndN:c.snd.length,words:c.wr.filter(Boolean).length,wordsN:c.words.length,acc:Math.round(acc*100),wpm,secs:Math.round(c.secs),passed:p,level,
     missedSnd:c.snd.filter((it,i)=>!c.sr[i]).map(it=>it.a),hard:[...new Set([...c.miss].map(i=>clean(words[i]).toLowerCase()).filter(Boolean))]};
   st.level=level;c.step='done';earn(3)}
@@ -332,7 +348,7 @@ function renderResult(){const d=st.diag;if(!d){ck.step='intro';renderCheck();ret
   const plan=[];
   if(pre)plan.push(`Start each session with <b>Sounds</b> for 5 minutes. Practise the sounds below until they come quickly.`);
   plan.push(`Practise <b>Blend words</b> at <b>${esc(L.name)}</b> (${esc(L.sub)}). Tap each tile, then blend. Aim to read every word without the tiles.`);
-  if(d.passed>=4&&d.acc>=90)plan.push(`All four levels went well. Keep reading short real books out loud, and use <b>Syllables</b> for longer words.`);
+  if(d.passed>=LEVELS.length&&d.acc>=90)plan.push(`All ${LEVELS.length} levels went well. Keep reading short real books out loud, and use <b>Syllables</b> for longer words.`);
   plan.push(`Read the <b>${esc(L.name)}</b> sentences in <b>Read</b>: first "Word by word", then read it alone, then press "I read it".`);
   if(d.acc<90)plan.push(`Accuracy on the page was ${d.acc}%. Below 90% reading gets frustrating, so stay at this level and re-read the same sentences until they feel easy.`);
   if(d.wpm<30)plan.push(`Reading speed was ${d.wpm} words a minute. Re-reading the same short text 3 times builds speed. Bigger text and the reading ruler can help.`);
@@ -369,7 +385,7 @@ function autoMark(){const c=ck,P=PAGES[c.pl].split(' ').map(w=>clean(w).toLowerC
   c.miss=new Set(P.map((_,k)=>k).filter(k=>!hit.has(k)));c.auto=true}
 function checkClick(b){const c=ck,d=b.dataset;
   if(d.ca!=null){if(c.step==='snd'){c.sr[c.i]=d.ca===c.snd[c.i].a;if(++c.i>=c.snd.length){c.step='word';c.i=0}}
-    else if(c.step==='word'){c.wr[c.i]=d.ca===c.words[c.i].a;if(++c.i>=c.words.length){c.step='page';c.i=0}}
+    else if(c.step==='word'){c.wr[c.i]=d.ca===c.words[c.i].a;const li=c.words[c.i].li,lvDone=c.i+1>=c.words.length||c.words[c.i+1].li!==li,fail=c.wr.filter((r,k)=>c.words[k].li===li&&r).length<2;if(++c.i>=c.words.length||(lvDone&&fail)){c.step='page';c.i=0}}
     renderCheck();if(c.step==='snd')say(SND[c.snd[c.i].a]);return true}
   if(d.cm!=null){const i=+d.cm;c.miss.has(i)?c.miss.delete(i):c.miss.add(i);b.classList.toggle('miss');return true}
   if(d.cs){const i=SOUNDS.findIndex(x=>x[0]===d.cs);const w=SOUNDS[i][1];sayQueue([{t:SND[d.cs],gap:350},{t:w}]);return true}
@@ -398,8 +414,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.l!=null){st.level=+d.l;st.bi=0;st.ri=0;quiz=null;render();return}
   if(d.tab){if(synth)synth.cancel();st.tab=d.tab;render();return}
   if(d.si!=null){st.si=+d.si;renderSounds();hearSound();save();return}
-  if(d.bp!=null){const g=lvl().words[st.bi].parts[+d.bp];say(SND[g],st.set.rate*.8);return}
-  if(d.yc!=null){say(SYL[st.yi][0][+d.yc]);return}
+  if(d.bp!=null){const g=lvl().words[st.bi].parts[+d.bp];say(SND[g]||g,st.set.rate*.8);return}
+  if(d.yc!=null){say(sylList()[st.yi][0][+d.yc]);return}
   if(d.ri!=null){st.ri=+d.ri;renderRead();save();return}
   if(d.rw!=null){const w=lvl().sents[st.ri].split(' ')[+d.rw];hl(+d.rw);say(clean(w));return}
   if(d.o!=null){pickIt(b);return}
@@ -407,7 +423,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   const act={sbig:hearSound,shear:hearSound,snext:()=>{st.si=(st.si+1)%SOUNDS.length;renderSounds();hearSound();save()},
     bgo:blendIt,bnext:()=>{st.bi++;renderBlend();save()},bprev:()=>{st.bi=(st.bi-1+lvl().words.length)%lvl().words.length;renderBlend();save()},
     bok:()=>{const w=lvl().words[st.bi].w;st.learned[w]=true;earn(1);say('Great reading! '+w);renderBlend()},
-    ygo:clapIt,ynext:()=>{st.yi=(st.yi+1)%SYL.length;renderSyl();save()},yprev:()=>{st.yi=(st.yi-1+SYL.length)%SYL.length;renderSyl();save()},
+    ygo:clapIt,ynext:()=>{st.yi=(st.yi+1)%sylList().length;renderSyl();save()},yprev:()=>{st.yi=(st.yi-1+sylList().length)%sylList().length;renderSyl();save()},
+    bup:()=>{st.level++;st.bi=0;st.ri=0;st.yi=0;quiz=null;render();say('Great work! On to '+lvl().name)},
     rword:readWords,rall:readAll,rok:()=>{st.read[lvl().sents[st.ri]]=true;earn(2);say('Well done!');renderRead()},
     pplay:()=>{if(!quiz)newQuiz();say(quiz.ans)},pnext:()=>{newQuiz();say(quiz.ans)},
     gear:()=>{$('panel').hidden=false;$('pclose').focus()},pclose:()=>{$('panel').hidden=true;$('gear').focus()},
