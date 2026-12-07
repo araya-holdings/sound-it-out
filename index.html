@@ -111,6 +111,8 @@ h2{font-size:24px;line-height:1.15;margin:0 0 6px}
 .res{width:100%;text-align:left;display:grid;gap:18px}
 .res ul{margin:0;padding-left:1.2em}.res li{margin:6px 0}
 .pics .opt{font-size:64px;font-family:inherit}
+.wchips{display:flex;flex-wrap:wrap;gap:10px}.wchip{border:0;background:none;padding:0;border-radius:16px}
+.res ol{margin:0;padding-left:1.4em}.res .card{text-align:left}
 .warn{background:var(--coral);color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:16px}
 @media(max-width:600px){.tile{min-width:48px;height:56px;font-size:28px}.speak{width:100px;height:100px}nav button{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -166,6 +168,10 @@ h2{font-size:24px;line-height:1.15;margin:0 0 6px}
       <p class="hint">Tap any word you don't know. Use "Word by word" to follow along.</p>
       <div class="ctl"><button class="btn go" id="rword">Word by word</button><button class="btn" id="rall">Read smoothly</button><button class="btn ok" id="rok">I read it</button></div>
     </div>
+  </section>
+
+  <section id="para" hidden>
+    <div class="card board" id="pbox"></div>
   </section>
 
   <section id="pick" hidden>
@@ -234,7 +240,7 @@ const LEVELS=[
 ].map(l=>({...l,words:l.words.map(([s,p])=>({parts:s.split(','),w:s.split(',').join(''),pic:p}))}));
 const SYL=[[['rab','bit'],'🐰'],[['bas','ket'],'🧺'],[['pen','cil'],'✏️'],[['sun','set'],'🌅'],[['pic','nic'],'🧺'],[['ba','na','na'],'🍌'],[['but','ter','fly'],'🦋'],[['di','no','saur'],'🦕'],[['el','e','phant'],'🐘'],[['hel','i','cop','ter'],'🚁']];
 const TINTS=[['yellow','#fff3c4'],['cream','#fbf3e4'],['blue','#dcebff'],['green','#dff3df'],['peach','#ffe3d3'],['white','#ffffff']];
-const TABS=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['pick','Listen and pick'],['prog','My progress']];
+const TABS=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['para','Read a story'],['pick','Listen and pick'],['prog','My progress']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kind=g=>g.length>1?(/[aeiou]/.test(g)?'t':'d'):('aeiou'.includes(g)?'v':'');
 const $=id=>document.getElementById(id);
@@ -365,20 +371,20 @@ let tick=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 const framed=(()=>{try{return window.top!==window.self}catch(e){return true}})();
-function micOpts(){const c=ck;if(!canRec&&!SR)return '';if(framed)return '<p class="hint">Recording and auto-marking work when the app is opened from its own website: araya-holdings.github.io/sound-it-out</p>';
-  return `<div style="text-align:left;display:grid;gap:10px;max-width:52ch">${canRec?`<label style="font-weight:600"><input type="checkbox" id="crec" ${c.recOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Record the reading so it can be played back</label>`:''}${SR?`<label style="font-weight:600"><input type="checkbox" id="cauto" ${c.autoOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Auto-mark the page with speech recognition</label><p class="hint">Auto-marking sends the audio to the browser's speech service (Google, in Chrome) to turn it into text. A helper should still check the marks.</p>`:''}</div>`}
-async function startMic(){const c=ck;c.heard=[];c.live=true;
+function micOpts(c=ck,px='c'){if(!canRec&&!SR)return '';if(framed)return '<p class="hint">Recording and auto-marking work when the app is opened from its own website: araya-holdings.github.io/sound-it-out</p>';
+  return `<div style="text-align:left;display:grid;gap:10px;max-width:52ch">${canRec?`<label style="font-weight:600"><input type="checkbox" id="${px}rec" ${c.recOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Record the reading so it can be played back</label>`:''}${SR?`<label style="font-weight:600"><input type="checkbox" id="${px}auto" ${c.autoOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Auto-mark the page with speech recognition</label><p class="hint">Auto-marking sends the audio to the browser's speech service (Google, in Chrome) to turn it into text. A helper should still check the marks.</p>`:''}</div>`}
+async function startMic(c=ck){c.heard=[];c.live=true;
   if(c.recOn){try{c.stream=await navigator.mediaDevices.getUserMedia({audio:true});c.chunks=[];c.rec=new MediaRecorder(c.stream);c.rec.ondataavailable=e=>{if(e.data.size)c.chunks.push(e.data)};c.rec.start()}
     catch(e){c.recOn=false;c.micErr='The microphone could not be used here, so nothing was recorded. Open the app from its own website and allow the microphone.'}}
   if(c.autoOn&&SR){try{const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
     r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)c.heard.push(...e.results[i][0].transcript.toLowerCase().split(/\s+/).map(clean).filter(Boolean))};
     r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){c.autoOn=false;c.micErr='Speech recognition was blocked, so please mark the page by hand.'}};
     r.onend=()=>{if(c.live&&c.autoOn){try{r.start()}catch(_){}}};c.sr=r;r.start()}catch(e){c.autoOn=false}}}
-function stopMic(done){const c=ck;c.live=false;let wait=0;
+function stopMic(done,c=ck){c.live=false;let wait=0;
   if(c.rec&&c.rec.state!=='inactive'){wait++;c.rec.onstop=()=>{c.audio=URL.createObjectURL(new Blob(c.chunks,{type:c.rec.mimeType||'audio/webm'}));c.stream.getTracks().forEach(t=>t.stop());fin()};c.rec.stop()}
   if(c.sr){try{c.sr.stop()}catch(_){}}
   let left=wait;function fin(){if(--left<=0)setTimeout(done,c.sr?900:0)}if(!wait){left=1;fin()}}
-function autoMark(){const c=ck,P=PAGES[c.pl].split(' ').map(w=>clean(w).toLowerCase()),H=c.heard||[];if(!c.autoOn||!H.length)return;
+function autoMark(c=ck,text=PAGES[ck.pl]){const P=text.split(' ').map(w=>clean(w).toLowerCase()),H=c.heard||[];if(!c.autoOn||!H.length)return;
   const n=P.length,m=H.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=P[i]===H[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   const hit=new Set();let i=0,j=0;while(i<n&&j<m){if(P[i]===H[j]){hit.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
@@ -399,6 +405,77 @@ function checkClick(b){const c=ck,d=b.dataset;
     cagain:()=>{newCheck();ck.step='intro';renderCheck()}};
   if(a[b.id]){a[b.id]();return true}return false}
 
+/* ---------- story reading + lesson plan ---------- */
+const STORIES=[
+ {t:'The garden adventure',x:'Last Sat·ur·day, Mi·a and her broth·er went to the gar·den. The sun was shin·ing and the flow·ers were bright. A but·ter·fly land·ed on a yel·low tu·lip. "Look at the beau·ti·ful col·ors!" said Mi·a. Her broth·er found a cat·er·pil·lar on a leaf. They took a pho·to·graph and went home for lunch. It was a fan·tas·tic ad·ven·ture.'},
+ {t:'The cardboard rocket',x:'Sam built a rock·et out of a big box. He paint·ed it sil·ver and red. "Count·down!" he shout·ed. "Three, two, one!" His dog, Pep·per, jumped in·side the rock·et. To·geth·er they pre·tend·ed to fly past the moon and the stars. When they re·turned, Mom had pan·cakes and straw·ber·ries wait·ing on the ta·ble. What an ex·cel·lent mis·sion!'},
+ {t:'The storm',x:'The sky turned dark and the wind be·gan to blow. Rain·drops tapped on the win·dow. Ben·ny hid un·der his blan·ket with a flash·light. Then thun·der crashed, and light·ning flashed a·cross the sky. His grand·moth·er sat be·side him and read a sto·ry a·bout a brave el·e·phant. Soon the storm was o·ver, and a rain·bow ap·peared in the sky.'}];
+const EXTRA='ship chop thin whale phone sing·ing wheel shell chest bench rain play·ground train speak boat snow moon cloud coin toy light high·way sea·son car·pet bird fur·ry corn tur·tle sis·ter farm·er stop blend flag frog tent jump hand milk crisp trum·pet jump·ing plant·ed fast·er bus·es lift·ing sta·tion va·ca·tion pic·ture na·ture ad·di·tion fu·ture friend said could would be·cause peo·ple their once a·gain an·y man·y wa·ter cat dog sun pig bed hop mud'.split(' ');
+const SIGHT=new Set('the,a,was,said,they,were,what,of,to,there,where,could,would,because,people,their,one,two,once,again,any,many,water,who,friend,your,some,come,does,mom'.split(','));
+const PATS=[
+ {k:'sight',n:'Tricky sight words',tip:"These words don't follow the usual sound rules. Learn them by sight: look, say, cover, write, check.",f:(w,n)=>SIGHT.has(w)},
+ {k:'tion',n:'-tion and -ture endings',tip:'-tion says "shun" (station) and -ture says "cher" (picture). Spot the ending first, then read the start of the word.',f:w=>/tion|ture/.test(w)},
+ {k:'long',n:'Long words (3 or more syllables)',tip:'Cover the word and uncover one syllable at a time. Read each part, then sweep your finger under the whole word and say it.',f:(w,n)=>n>=3},
+ {k:'two',n:'Two-syllable words',tip:'Find the two vowel sounds and split the word between them (rab·bit, sil·ver). Read each part, then blend.',f:(w,n)=>n===2},
+ {k:'r',n:'Bossy r (ar, er, ir, or, ur)',tip:'When r comes after a vowel it changes the sound: ar in car, or in for, and er, ir, ur all say "er" (her, bird, fur).',f:w=>/[aeiou]r/.test(w)},
+ {k:'team',n:'Vowel teams (ai, ay, ee, ea, oa, ow, oo, ou, igh)',tip:'Two letters make one vowel sound. Find the team and say its sound before reading the word.',f:w=>/(ai|ay|ee|ea|oa|ow|oo|ou|oi|oy|igh|ie|ew)/.test(w)},
+ {k:'dig',n:'Digraphs (sh, ch, th, ph, wh, ck, ng)',tip:'Two letters that make one new sound. Circle them first, then read the word.',f:w=>/(sh|ch|th|ph|wh|ck|ng)/.test(w)},
+ {k:'blend',n:'Consonant blends (st, bl, tr, nd, mp)',tip:'Say both consonant sounds quickly, without a gap: s-t makes st, b-l makes bl.',f:w=>/(^|[aeiou])(bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|sk|sl|sm|sn|sp|st|sw|tr|tw)|(nd|nt|st|mp|nk|ft|lt|sk)($|[aeiouy])/.test(w)},
+ {k:'end',n:'Word endings (-ed, -ing, -er, -es)',tip:'Cover the ending, read the base word, then add the ending back: jump, jumped.',f:w=>w.length>4&&/(ed|ing|er|es)$/.test(w)},
+ {k:'short',n:'Short vowel words',tip:'Tap each sound and blend: a as in apple, e egg, i insect, o octopus, u umbrella.',f:(w,n)=>n===1&&/^[^aeiou]*[aeiou][^aeiou]+$/.test(w)}];
+const sylOf=w=>w.replace(/[^A-Za-z'·]/g,'').toLowerCase().split('·').filter(Boolean);
+const BANK=(()=>{const m=new Map();const add=p=>{const w=p.join('');if(w&&!m.has(w))m.set(w,p)};
+  LEVELS.forEach(l=>l.words.forEach(x=>add(l.syl?x.parts:[x.w])));STORIES.forEach(s=>s.x.split(' ').forEach(w=>add(sylOf(w))));EXTRA.forEach(w=>add(sylOf(w)));return m})();
+let pr=null;
+function storyWords(i){return STORIES[i].x.split(' ').map(w=>({d:w.replace(/·/g,''),p:sylOf(w)}))}
+function analyse(i,miss){const ws=storyWords(i),uniq=new Map();ws.forEach((w,k)=>{const key=w.p.join('');if(!key)return;const u=uniq.get(key)||{w:key,p:w.p,miss:false};if(miss.has(k))u.miss=true;uniq.set(key,u)});
+  const all=[...uniq.values()],missed=all.filter(u=>u.miss);
+  const pats=PATS.map(P=>{const has=all.filter(u=>P.f(u.w,u.p.length)),m=has.filter(u=>u.miss);return {...P,total:has.length,missed:m.map(u=>u.w),rate:has.length?m.length/has.length:0}}).filter(P=>P.missed.length)
+    .sort((a,b)=>b.missed.length*(.5+b.rate)-a.missed.length*(.5+a.rate)).slice(0,3);
+  pats.forEach(P=>{P.practice=shuf([...BANK.entries()].filter(([w,p])=>P.f(w,p.length)&&!P.missed.includes(w))).slice(0,6).map(([w,p])=>({w,p}))});
+  const sents=STORIES[i].x.replace(/·/g,'').split(/(?<=[.!?]"?)\s+/).filter(s=>missed.some(u=>s.toLowerCase().split(/[^a-z']+/).includes(u.w)));
+  return {missed:missed.map(u=>({w:u.w,p:u.p})),pats,sents,n:ws.length}}
+function chunks(p){return `<span class="chunks" style="display:inline-flex">${p.map(s=>`<span class="chunk" style="font-size:calc(var(--rs) * .9);padding:2px 10px">${esc(s)}</span>`).join('')}</span>`}
+function wordChip(x){return `<button class="wchip" data-hw="${esc(x.w)}" aria-label="Hear ${esc(x.w)}">${chunks(x.p)}</button>`}
+function renderPara(){if(!pr)pr={step:st.para?'plan':'pick',s:st.para?st.para.story:0,miss:new Set()};const c=pr,box=$('pbox');
+  if(c.step==='pick'){box.innerHTML=`<h2 style="font-size:32px">Read a story</h2><p class="hint" style="max-width:56ch;font-size:17px">Each story mixes short words with two-, three- and four-syllable words. Read it out loud, and the app will find the words that were hard and build a lesson plan from them.</p>
+    <div class="chips">${STORIES.map((s,i)=>`<button data-ps="${i}" aria-pressed="${i===c.s}">${esc(s.t)}</button>`).join('')}</div>${micOpts(c,'p')}
+    <div class="ctl"><button class="btn go" id="pgo">Start reading</button>${st.para?'<button class="btn" id="pshow">See last lesson plan</button>':''}</div>`;return}
+  const ws=storyWords(c.s);
+  if(c.step==='reading'){box.innerHTML=`${c.live&&(c.recOn||c.autoOn)?'<p class="fb" style="color:var(--coral)">● Listening</p>':''}<div class="count">${esc(STORIES[c.s].t)}</div><div class="timer" id="ptime">0:00</div><p class="pass">${ws.map(w=>esc(w.d)).join(' ')}</p><div class="ctl"><button class="btn ok" id="pdone">I've finished</button></div>`;return}
+  if(c.step==='mark'){box.innerHTML=`<h2>Which words were hard?</h2>${c.micErr?`<p class="fb" style="color:var(--coral)">${esc(c.micErr)}</p>`:''}${c.audio?`<audio controls src="${c.audio}" style="width:100%;max-width:520px"></audio>`:''}
+    <p class="hint" style="max-width:56ch">${c.auto?'Speech recognition marked the words in coral. It can make mistakes, so listen back and tap any word to fix it.':'Tap every word that was misread, skipped, or needed help. Tap again to undo.'}</p>
+    <p class="pass">${ws.map((w,i)=>`<button data-pw="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w.d)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="pfin">Make my lesson plan</button></div>`;return}
+  if(c.step==='practice'){const d=st.para;box.innerHTML=`<h2>Practise my words</h2><p class="hint">Tap the parts to hear each syllable, "Clap it" to hear the whole word in parts, then tick it when you can read it.</p>
+    <div style="display:grid;gap:12px;width:100%">${d.missed.map((x,i)=>`<div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px"><span class="chunks">${x.p.map(s=>`<button class="chunk" data-hw="${esc(s)}">${esc(s)}</button>`).join('')}</span><span class="ctl"><button class="btn" data-pc="${i}">Clap it</button><button class="btn ${d.done&&d.done[x.w]?'ok':''}" data-pk="${i}">${d.done&&d.done[x.w]?'I can read it':'Tick when read'}</button></span></div>`).join('')}</div>
+    <div class="ctl"><button class="btn" id="pback">Back to lesson plan</button></div>`;return}
+  renderPlan()}
+function renderPlan(){const d=st.para;if(!d){pr.step='pick';renderPara();return}const A=d.an,S=STORIES[d.story];
+  if(!A.missed.length){$('pbox').innerHTML=`<div class="res"><h2 style="font-size:32px">Every word read correctly</h2><p>${d.acc}% accuracy at ${d.wpm} correct words a minute on "${esc(S.t)}". Try another story, or move up to Level 8 for four-syllable words.</p><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pnew">Read another story</button></div></div>`;return}
+  const days=[];A.pats.forEach((P,i)=>days.push(`<b>Day ${i+1}: ${esc(P.n)}.</b> Teach the tip, read the practice words out loud, then practise ${P.missed.map(esc).join(', ')}.`));
+  days.push(`<b>Day ${days.length+1}: Review.</b> Use "Practise my words" for all ${A.missed.length} words, then read these sentences from the story until they sound smooth.`);
+  days.push(`<b>Day ${days.length+1}: Re-read.</b> Read "${esc(S.t)}" again and compare the score with today's.`);
+  $('pbox').innerHTML=`<div class="res"><div><div class="count">Lesson plan from "${esc(S.t)}", ${esc(d.date)}</div><h2 style="font-size:clamp(28px,4vw,40px);line-height:1.1">${A.missed.length} ${A.missed.length===1?'word':'words'} to work on${A.pats[0]?`, mostly ${esc(A.pats[0].n.toLowerCase())}`:''}</h2></div>
+  <div class="stats"><div class="stat"><strong>${d.acc}%</strong>words read correctly</div><div class="stat"><strong>${d.wpm}</strong>correct words a minute</div><div class="stat"><strong>${A.missed.length}</strong>hard words</div></div>
+  <div><h2>Hard words</h2><div class="wchips">${A.missed.map(wordChip).join('')}</div></div>
+  ${A.pats.map((P,i)=>`<div class="card"><div class="count">Focus ${i+1}: missed ${P.missed.length} of ${P.total}</div><h2>${esc(P.n)}</h2><p>${esc(P.tip)}</p><p class="hint">Missed in the story:</p><div class="wchips">${A.missed.filter(x=>P.missed.includes(x.w)).map(wordChip).join('')}</div>${P.practice.length?`<p class="hint">More words to practise:</p><div class="wchips">${P.practice.map(wordChip).join('')}</div>`:''}</div>`).join('')}
+  <div><h2>5-day plan, 10 to 15 minutes a day</h2><ol>${days.map(x=>`<li>${x}</li>`).join('')}</ol>${A.sents.length?`<p class="hint">Sentences to re-read:</p><ul>${A.sents.map(s=>`<li class="rd">${esc(s)}</li>`).join('')}</ul>`:''}</div>
+  <div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pprac">Practise my words</button><button class="btn" id="pcopy">Copy plan</button><button class="btn" id="pnew">Read another story</button></div></div>`}
+function planText(){const d=st.para,A=d.an,S=STORIES[d.story];return [`Lesson plan from "${S.t}" (${d.date})`,`${d.acc}% read correctly, ${d.wpm} correct words a minute.`,`Hard words: ${A.missed.map(x=>x.p.join('-')).join(', ')}`,'',...A.pats.map((P,i)=>`Focus ${i+1}: ${P.n}\n${P.tip}\nMissed: ${P.missed.join(', ')}\nPractise: ${P.practice.map(x=>x.w).join(', ')}`),'',`Sentences to re-read:\n${A.sents.join('\n')}`].join('\n')}
+let ptick=null;
+function paraClick(b){const c=pr,d=b.dataset;
+  if(d.ps!=null){c.s=+d.ps;renderPara();return true}
+  if(d.pw!=null){const i=+d.pw;c.miss.has(i)?c.miss.delete(i):c.miss.add(i);b.classList.toggle('miss');return true}
+  if(d.hw){say(d.hw,st.set.rate*.8);return true}
+  if(d.pc!=null){const x=st.para.missed[+d.pc];sayQueue([...x.p.map(s=>({t:s,r:st.set.rate*.8,gap:350})),{t:x.w}]);return true}
+  if(d.pk!=null){const x=st.para.missed[+d.pk];st.para.done=st.para.done||{};if(!st.para.done[x.w]){st.para.done[x.w]=true;st.learned[x.w]=true;earn(1);say('Great! '+x.w)}renderPara();return true}
+  const a={pgo:async()=>{c.miss=new Set();c.auto=false;c.audio=null;c.micErr='';if(c.recOn||c.autoOn)await startMic(c);c.t0=Date.now();c.step='reading';renderPara();clearInterval(ptick);ptick=setInterval(()=>{const e=$('ptime');if(!e){clearInterval(ptick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
+    pdone:()=>{clearInterval(ptick);c.secs=(Date.now()-c.t0)/1000;b.disabled=true;b.textContent='One moment';stopMic(()=>{autoMark(c,storyWords(c.s).map(w=>w.d).join(' '));c.step='mark';renderPara()},c)},
+    pfin:()=>{const an=analyse(c.s,c.miss),n=an.n;st.para={date:todayStr(),story:c.s,acc:Math.round((1-c.miss.size/n)*100),wpm:Math.round((n-c.miss.size)/Math.max(c.secs,1)*60),missed:an.missed,an,done:{}};earn(2);save();c.step='plan';renderPara()},
+    pshow:()=>{c.step='plan';renderPara()},pnew:()=>{c.step='pick';renderPara()},pprac:()=>{c.step='practice';renderPara()},pback:()=>{c.step='plan';renderPara()},
+    pcopy:()=>{try{navigator.clipboard.writeText(planText()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(e){b.textContent='Copy failed'}}};
+  if(a[b.id]){a[b.id]();return true}return false}
+
 /* ---------- progress ---------- */
 function renderProg(){const all=LEVELS.flatMap(l=>l.words.map(w=>w.w));const n=all.filter(w=>st.learned[w]).length;
   $('pstats').innerHTML=`<div class="stat"><strong>${st.stars}</strong>stars earned</div><div class="stat"><strong>${n}</strong>of ${all.length} words learned</div><div class="stat"><strong>${Object.keys(st.read).length}</strong>sentences read</div><div class="stat"><strong>${streak()}</strong>${streak()===1?'day':'days'} in a row</div>`+(st.diag?`<div class="stat"><strong>${esc(LEVELS[st.diag.level].name.replace('Level ','L'))}</strong>starting point from check on ${esc(st.diag.date)}</div>`:'');
@@ -406,11 +483,12 @@ function renderProg(){const all=LEVELS.flatMap(l=>l.words.map(w=>w.w));const n=a
     return `<div class="bar"><b style="font-weight:600">${l.name}</b><div><span style="width:${pc}%"></span></div><em>${k} / ${l.words.length}</em></div>`}).join('');
   const ls=Object.keys(st.learned);$('plist').innerHTML=ls.length?ls.map(w=>`<span>${esc(w)}</span>`).join(''):'<p class="hint">Words you blend and mark as read will show up here.</p>'}
 
-function render(){renderHead();({check:renderCheck,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
+function render(){renderHead();({check:renderCheck,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(st.tab==='check'&&b.closest('#cbox')&&checkClick(b))return;
+  if(st.tab==='para'&&b.closest('#pbox')&&paraClick(b))return;
   if(d.l!=null){st.level=+d.l;st.bi=0;st.ri=0;quiz=null;render();return}
   if(d.tab){if(synth)synth.cancel();st.tab=d.tab;render();return}
   if(d.si!=null){st.si=+d.si;renderSounds();hearSound();save();return}
@@ -435,6 +513,7 @@ num('ssize','size',Number);num('sls','ls',Number);num('slh','lh',Number);num('sr
 $('sfont').addEventListener('change',e=>{st.set.font=e.target.value;applySet();save()});
 $('svoice').addEventListener('change',e=>{st.set.voice=e.target.value;save();say('Hello! Let us read.')});
 $('sruler').addEventListener('change',e=>{st.set.ruler=e.target.checked;applySet();save()});
+$('pbox').addEventListener('change',e=>{if(!pr)return;if(e.target.id==='prec')pr.recOn=e.target.checked;if(e.target.id==='pauto')pr.autoOn=e.target.checked});
 $('cbox').addEventListener('change',e=>{if(!ck)return;if(e.target.id==='crec')ck.recOn=e.target.checked;if(e.target.id==='cauto')ck.autoOn=e.target.checked});
 $('rsent').addEventListener('pointermove',e=>{if(!st.set.ruler)return;const r=$('rsent').getBoundingClientRect(),ru=$('ruler');if(ru)ru.style.top=(e.clientY-r.top)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden){$('panel').hidden=true;$('gear').focus()}});
