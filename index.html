@@ -137,6 +137,8 @@ ul.cpass{padding-left:2em}
 .who select{min-height:44px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:#fff;font:inherit;padding:0 10px;max-width:220px}
 .who option{color:#1d2540}
 .tin{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.pass span.heard{color:var(--ok);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.pass span.say{background:color-mix(in srgb,var(--gold) 40%,transparent);border-radius:4px}
 .warn{background:var(--coral);color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:16px}
 @media(max-width:600px){.tile{min-width:48px;height:56px;font-size:28px}.speak{width:100px;height:100px}nav button{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -422,8 +424,8 @@ function micOpts(c=ck,px='c'){if(!canRec&&!SR)return '';if(framed)return '<p cla
 async function startMic(c=ck){c.heard=[];c.live=true;
   if(c.recOn){try{c.stream=await navigator.mediaDevices.getUserMedia({audio:true});c.chunks=[];c.rec=new MediaRecorder(c.stream);c.rec.ondataavailable=e=>{if(e.data.size)c.chunks.push(e.data)};c.rec.start()}
     catch(e){c.recOn=false;c.micErr='The microphone could not be used here, so nothing was recorded. Open the app from its own website and allow the microphone.'}}
-  if(c.autoOn&&SR){try{const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=false;
-    r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)c.heard.push(...e.results[i][0].transcript.toLowerCase().split(/\s+/).map(clean).filter(Boolean))};
+  if(c.autoOn&&SR){try{const r=new SR();r.lang='en-US';r.continuous=true;r.interimResults=!!c.onHear;
+    r.onresult=e=>{let tmp=[];for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript.toLowerCase().split(/\s+/).map(clean).filter(Boolean);if(e.results[i].isFinal)c.heard.push(...t);else tmp.push(...t)}if(c.onHear)c.onHear(c.heard.concat(tmp))};
     r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){c.autoOn=false;c.micErr='Speech recognition was blocked, so please mark the page by hand.'}};
     r.onend=()=>{if(c.live&&c.autoOn){try{r.start()}catch(_){}}};c.sr=r;r.start()}catch(e){c.autoOn=false}}}
 function stopMic(done,c=ck){c.live=false;let wait=0;
@@ -586,6 +588,82 @@ function autoSyl(w){w=w.toLowerCase();if(w.length<=3)return [w];
     if(cn.length<=1)cut=a;else if(cn.length===2&&/^(ch|sh|th|ph|wh|gh)$/.test(cn))cut=a;else if(/^(ck|tch)/.test(cn))cut=a+(cn.startsWith("tch")?3:2);else if(/(ch|sh|th|ph|wh)$/.test(cn))cut=b-2;else cut=a+1;cuts.push(cut)}
   if(le)cuts[cuts.length-1]=w.length-3;
   const out=[];let p=0;[...new Set(cuts)].filter(c=>c>0&&c<w.length).sort((x,y)=>x-y).forEach(c=>{if(c>p){out.push(w.slice(p,c));p=c}});out.push(w.slice(p));return out.filter(Boolean)}
+const ADV_QUIZ={
+'The physics of a bending free kick':[
+ ['What does a player do to make the ball spin?',['Strike it off-centre','Kick it as hard as possible through the middle','Hit it with the heel'],'The article says striking the ball off-centre makes it spin.'],
+ ["Why does the ball's path bend?",['A difference in air pressure pushes it towards the lower-pressure side','The wind blows it sideways','It bounces off the wall'],'Spin creates a pressure difference, and the ball moves towards lower pressure. This is the Magnus effect.'],
+ ['Who took the famous 1997 free kick?',['Roberto Carlos, a Brazilian defender','A French striker','A ball boy'],'Roberto Carlos struck it against France. The ball boy only ducked.'],
+ ["Vocabulary: the ball 'swerved so dramatically'. What does dramatically mean here?",['In a very striking, noticeable way','Slowly and gently','Quietly'],'Dramatic movement is sudden and very noticeable.']],
+'Moneyball: when data changed sport':[
+ ['Why did Billy Beane rely on statistics?',['His team had a small budget and could not afford stars','He disliked famous players','The league made him'],'With one of the smallest budgets, he looked for value that others missed.'],
+ ['What record did Oakland set in 2002?',['Twenty consecutive wins','The most home runs ever','The biggest budget in the league'],'They won twenty games in a row, a league record at the time.'],
+ ['What do some fans believe numbers cannot capture?',['Creativity and leadership','Goals and passes','Sprints and tackles'],'The article says some fans argue data misses qualities like creativity and leadership.'],
+ ["Vocabulary: 'undervalued players'. What does undervalued mean?",['Worth more than people thought','Injured','Paid too much'],'Under- means below: their value was judged lower than it really was.']],
+'Cathy Freeman: one race, one nation':[
+ ['What had Freeman already done before the 400 metres final?',['Lit the Olympic cauldron','Won the 100 metres','Retired from athletics'],'She lit the cauldron at the opening ceremony.'],
+ ['What was her winning time?',['49.11 seconds','41.9 seconds','59.11 seconds'],'She crossed the line in 49.11 seconds.'],
+ ['Why did the win matter beyond sport?',['It became a symbol of reconciliation between Indigenous and non-Indigenous Australians','It was the first race at the stadium','She broke the world record'],'The article describes it as a powerful symbol of reconciliation.'],
+ ["Vocabulary: Freeman sat on the track, 'overwhelmed'. What does overwhelmed mean?",['Overcome by strong emotion','Bored','Injured'],'After such a huge moment, she was overcome with emotion.']],
+'How game engines fake reality':[
+ ['What is a game engine?',['Software that handles graphics, physics, sound and AI','A part inside the console fan','A type of controller'],'The article defines it as software that handles those systems.'],
+ ['What does ray tracing simulate?',['How rays of light bounce, reflect and scatter','How characters walk','How sound echoes'],'It models individual rays of light.'],
+ ['Why do developers use shortcuts like upscaling?',['Ray tracing needs enormous processing power','Players prefer blurry images','It is required by law'],'Upscaling lets games run smoothly without that much processing.'],
+ ["Vocabulary: 'virtual sets and prototypes'. What is a prototype?",['An early model used to test a design','A finished product','An old broken machine'],'Proto- means first: a prototype is an early test version.']],
+'Loot boxes: game or gamble?':[
+ ['What is a loot box?',["A virtual reward bought without knowing what's inside",'A free daily bonus','A storage chest in a shop'],'You pay before you know the reward.'],
+ ['Why do critics compare loot boxes to poker machines?',['Both use unpredictable rewards and near misses to keep people spending','Both are made of metal','Both are only sold in casinos'],'They share the same psychology of unpredictable rewards.'],
+ ['What happened in Australia in 2024?',['Games with paid loot boxes got at least an M classification','All video games were banned','Loot boxes became free'],'The article says they have received at least an M classification since 2024.'],
+ ["Vocabulary: 'persuasive design'. What does persuasive mean?",['Designed to convince you to do something','Designed to look pretty','Designed for safety'],'To persuade is to convince someone to think or act a certain way.']],
+'Phishing: the hook in your inbox':[
+ ['According to the article, how do most cyber attacks begin?',['With a message','With a hacker breaking a firewall','With a stolen laptop'],"'They begin with a message.'"],
+ ['What do phishing messages usually create?',['A sense of urgency','A feeling of calm','A puzzle to solve'],'They pressure you to act immediately, before you think.'],
+ ['Why does two-factor authentication help?',["A stolen password alone isn't enough to get in",'It makes passwords shorter','It deletes phishing emails'],'It adds a second layer of protection.'],
+ ["Vocabulary: 'verify your password'. What does verify mean?",['Confirm that something is true or correct','Delete','Forget'],'Ver- comes from the Latin for true.']],
+'Can a machine be creative?':[
+ ['How do AI systems learn to produce new work?',['By learning patterns from huge collections of human-made work','By copying one artwork exactly','By having feelings'],'They are trained on enormous collections of human work.'],
+ ['What do some people say creativity requires?',['Intention and experience','Speed','Expensive equipment'],'They argue an artist creates because they feel something and want to communicate it.'],
+ ['Why have some artists taken legal action?',['Their work was used for training without permission or payment','AI art costs too much','They want computers banned'],'The article mentions permission and payment.'],
+ ["Vocabulary: 'genuine creativity'. What does genuine mean?",['Real and authentic','Fake','Expensive'],'Genuine means truly what it claims to be.']],
+'Could humans live on Mars?':[
+ ['Why would astronauts need pressurised habitats?',['The atmosphere is very thin and mostly carbon dioxide','Mars is too hot','There is too much oxygen'],'It is about one hundred times thinner than Earth\'s.'],
+ ['Why is radiation a bigger danger on Mars?',['Mars has no global magnetic field','Mars is closer to the Sun','Its moons reflect radiation'],'Without a magnetic field, radiation reaches the surface.'],
+ ['How could water ice beneath the surface help?',['It could be used for drinking water and rocket fuel','It could be used to build igloos','It is useless'],'Melted for drinking or split into hydrogen and oxygen for fuel.'],
+ ["Vocabulary: Mars is 'a hostile place'. What does hostile mean?",['Unfriendly and dangerous','Welcoming','Boring'],'Hostile conditions make survival difficult.']],
+'CRISPR: editing the code of life':[
+ ['Where does CRISPR originally come from?',['A defence system bacteria use against viruses','A computer program','A plant fertiliser'],'Scientists adapted the system bacteria use to defend themselves.'],
+ ['What was approved in 2023?',['The first CRISPR-based treatment for sickle cell disease','Editing the genes of babies','A cure for every cancer'],'Regulators approved the sickle cell treatment.'],
+ ['What ethical question does the article raise?',['Whether to make gene changes that pass to future generations','Whether bacteria should go to school','Whether scientists should win prizes'],'Many scientists say heritable changes should wait until risks are understood.'],
+ ["Vocabulary: 'inherited blood disorder'. What does inherited mean?",['Passed down from parents','Caught from friends','Caused by an injury'],'Inherited traits come through your family\'s genes.']],
+'The Great Barrier Reef under pressure':[
+ ['What gives corals much of their energy and colour?',['Tiny algae living in their tissues','Sunlight on the sand','Fish living nearby'],'The algae inside the coral provide energy and colour.'],
+ ['What causes bleaching?',['Unusually high ocean temperatures','Too many tourists','Very cold water'],'Heat stress makes corals expel their algae.'],
+ ['Is bleached coral dead?',['No, but it can starve if the heat lasts too long','Yes, straight away','Only in winter'],"'Bleached coral is not dead, but...it can starve.'"],
+ ["Vocabulary: corals 'expel these algae'. What does expel mean?",['Force out','Take in','Repair'],'Ex- means out: to expel is to push out.']],
+'The party that started hip-hop':[
+ ['What did DJ Kool Herc notice about the dancers?',['They went wild during the short instrumental breaks','They only liked slow songs','Nobody was dancing'],'That observation led to his new technique.'],
+ ['How did Herc extend the breaks?',['By switching between two copies of the same record on two turntables','By playing records backwards','By hiring a live band'],'Two turntables, two copies, switching between them.'],
+ ["Which detail shows how far hip-hop's influence has spread?",['Breaking appeared at the 2024 Paris Olympics','Herc was a teenager','The party was in an apartment building'],'An Olympic event shows global reach.'],
+ ["Vocabulary: 'instrumental breaks'. What does instrumental mean?",['Played on instruments, without singing','Extremely loud','About tools'],'Instrumental music has no vocals.']],
+'Cracking the code of the Rosetta Stone':[
+ ['Why was the stone the key to hieroglyphs?',['The same decree was written in three scripts, including Greek that scholars could read','It had a dictionary carved on it','It was found in a library'],'Scholars used the Greek to work out the other two scripts.'],
+ ['What did Champollion realise in 1822?',['Hieroglyphs could represent sounds, not only ideas','Hieroglyphs were Greek letters','The stone was fake'],'This breakthrough let him decode names like Ptolemy.'],
+ ['Where is the Rosetta Stone today?',['The British Museum','The Louvre in Paris','A museum in Cairo'],'And Egypt has called for its return.'],
+ ["Vocabulary: 'the same official decree'. What is a decree?",['An official order','A poem','A map'],'A decree is an official order from a ruler or government.']],
+"Why you can't stop scrolling":[
+ ['Why do apps want to hold your attention?',['Attention is what they sell to advertisers','To help you sleep','Because the law requires it'],'The first sentence explains the business model.'],
+ ['What do infinite scroll and autoplay do?',['Remove natural stopping points','Make videos shorter','Protect your privacy'],'Without stopping points, it is easier to keep going.'],
+ ['What does the Australian law from December 2025 require?',['Major platforms must stop under-16s from having accounts','Phones must be turned off at night','Apps must be free'],'That is the social media minimum age law.'],
+ ["Vocabulary: algorithms 'predict what will keep you watching'. What does predict mean?",['Say what will happen in the future','Forget','Delete'],'Pre- means before, dict means say.']],
+'Opinion: esports belong in the Olympics':[
+ ["What is the writer's main claim?",['Esports should be included in the Olympics','Esports are too violent','The Olympics should end'],'The title and conclusion state the claim.'],
+ ['What evidence does the writer use to show the Olympics can change?',['New sports like skateboarding and breaking have been added','Esports players earn more','Games are cheap'],'Recent additions show the Games evolve.'],
+ ["How does the writer respond to critics?",['By suggesting suitable titles and clear rules','By ignoring them','By insulting them'],'This is a rebuttal: acknowledging a counterargument and answering it.'],
+ ["'So why do some people still insist that gaming is not a real sport?' Which technique is this?",['Rhetorical question','Statistic','Anecdote'],'It is asked for effect, not to get an answer.']],
+'Phones in schools: banned for good?':[
+ ['What does the article say about research on phone bans?',['It is still mixed','It proves bans work','It proves bans fail'],'It is hard to separate a ban\'s effect from other changes.'],
+ ['Which is an argument FOR phone bans?',['They reduce distractions and cyberbullying','Parents need to reach their children','Phones can be learning tools'],'The other two are arguments against.'],
+ ['How is the article structured?',["It presents both sides, then asks for the reader's view",'It gives only one side','It tells a story about one student'],'It is a balanced discussion that ends with a question.'],
+ ["Vocabulary: 'Opponents disagree.' Who are opponents?",['People who are against something','Team-mates','Teachers'],'Opponents oppose, or argue against, an idea.']]};
 let pr=null;
 function storyWords(i){return STR()[i].x.split(' ').map(w=>({d:w.replace(/·/g,''),p:sylOf(w)}))}
 function analyse(i,miss){const ws=storyWords(i),uniq=new Map();ws.forEach((w,k)=>{const key=w.p.join('');if(!key)return;const u=uniq.get(key)||{w:key,p:w.p,miss:false};if(miss.has(k))u.miss=true;uniq.set(key,u)});
@@ -597,12 +675,16 @@ function analyse(i,miss){const ws=storyWords(i),uniq=new Map();ws.forEach((w,k)=
   return {missed:missed.map(u=>({w:u.w,p:u.p})),pats:ps,sents,n:ws.length}}
 function chunks(p){return `<span class="chunks" style="display:inline-flex">${p.map(s=>`<span class="chunk" style="font-size:calc(var(--rs) * .9);padding:2px 10px">${esc(s)}</span>`).join('')}</span>`}
 function wordChip(x){return `<button class="wchip" data-hw="${esc(x.w)}" aria-label="Hear ${esc(x.w)}">${chunks(x.p)}</button>`}
-function renderPara(){if(st.para&&(!STR()[st.para.story]||STR()[st.para.story].t!==st.para.title)){st.para=null;save()}if(!pr)pr={step:st.para?'plan':'pick',s:st.para?st.para.story:0,miss:new Set()};const c=pr,box=$('pbox');
+function renderPara(){if(st.para&&(!STR()[st.para.story]||STR()[st.para.story].t!==st.para.title)){st.para=null;save()}if(!pr)pr={step:st.para?'plan':'pick',s:st.para?st.para.story:0,miss:new Set(),autoOn:track()==='adv'&&!!SR&&!framed,recOn:false};const c=pr,box=$('pbox');
   if(c.step==='pick'){box.innerHTML=`<h2 style="font-size:32px">${track()==='adv'?'Read an article':'Read a story'}</h2><p class="hint" style="max-width:60ch;font-size:17px">${track()==='adv'?'Pick an article. Each is written at a Year 7 to 10 level, with academic words, technical terms and long sentences. Read it out loud, and the app will find the words that were hard and build a lesson plan from them.':'Pick a story you like. Each one mixes short words with longer words of two, three and four syllables. Read it out loud, and the app will find the words that were hard and build a lesson plan from them.'}</p>
     ${[...new Set(STR().map(s=>s.c))].map(cat=>`<div style="width:100%;text-align:left"><h2 style="font-size:20px;margin:6px 0 10px">${esc(cat)}</h2><div class="stories">${STR().map((s,i)=>s.c===cat?`<button class="story" data-ps="${i}" aria-pressed="${i===c.s}">${esc(s.t)}<span>${s.x.split(' ').length} words</span></button>`:'').join('')}</div></div>`).join('')}${micOpts(c,'p')}
-    <div class="ctl"><button class="btn go" id="pgo">Start reading</button>${st.para?'<button class="btn" id="pshow">See last lesson plan</button>':''}</div>`;return}
+    <div class="ctl">${track()==='adv'?'<button class="btn" id="plisten">Listen first</button>':''}<button class="btn go" id="pgo">Start reading</button>${st.para?'<button class="btn" id="pshow">See last lesson plan</button>':''}</div>`;return}
   const ws=storyWords(c.s);
-  if(c.step==='reading'){box.innerHTML=`${c.live&&(c.recOn||c.autoOn)?'<p class="fb" style="color:var(--coral)">● Listening</p>':''}<div class="count">${esc(STR()[c.s].t)}</div><div class="timer" id="ptime">0:00</div><p class="pass">${ws.map(w=>esc(w.d)).join(' ')}</p><div class="ctl"><button class="btn ok" id="pdone">I've finished</button></div>`;return}
+  if(c.step==='reading'){box.innerHTML=`${c.live&&(c.recOn||c.autoOn)?'<p class="fb" style="color:var(--coral)">● Listening</p>':''}<div class="count">${esc(STR()[c.s].t)}</div><div class="timer" id="ptime">0:00</div><p class="pass" id="ppass">${ws.map((w,i)=>`<span data-i="${i}">${esc(w.d)}</span>`).join(' ')}</p>${c.autoOn&&c.live?'<p class="hint">Words turn green as the app hears them.</p>':''}<div class="ctl"><button class="btn ok" id="pdone">I've finished</button></div>`;return}
+  if(c.step==='listen'){box.innerHTML=`<div class="count">${esc(STR()[c.s].t)}</div><h2>Listen first</h2><p class="pass" id="ppass">${ws.map((w,i)=>`<span data-i="${i}">${esc(w.d)}</span>`).join(' ')}</p><div class="ctl"><button class="btn" id="plisten">Play again</button><button class="btn go" id="pgo">Now read it myself</button></div>`;return}
+  if(c.step==='quiz'){const Q=ADV_QUIZ[STR()[c.s].t],q=Q[c.qi];box.innerHTML=`<div class="count">Pop quiz on "${esc(STR()[c.s].t)}": question ${c.qi+1} of ${Q.length}</div><p style="font-size:20px;font-weight:600;margin:0">${tapText(q[0])}</p>
+    <div class="copts" style="width:100%">${c.qopts.map((o,i)=>`<button class="opt copt ${c.qdone?(o===q[1][0]?'right':i===c.qpick?'wrong':''):''}" data-qo="${i}" ${c.qdone?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+    ${c.qdone?`<div class="cfb ${c.qok?'good':'bad'}" style="width:100%;text-align:left"><b>${c.qok?'Correct!':'Not quite.'}</b> ${c.qok?'':`The answer is: <b>${esc(q[1][0])}</b>${/[.!?]$/.test(q[1][0])?'':'.'} `}${esc(q[2])}</div><div class="ctl"><button class="btn go" id="pqnext">${c.qi+1<Q.length?'Next question':'See my results'}</button></div>`:'<div class="ctl"><button class="btn" id="pqread">Read it to me</button></div>'}`;return}
   if(c.step==='mark'){box.innerHTML=`<h2>Which words were hard?</h2>${c.micErr?`<p class="fb" style="color:var(--coral)">${esc(c.micErr)}</p>`:''}${c.audio?`<audio controls src="${c.audio}" style="width:100%;max-width:520px"></audio>`:''}
     <p class="hint" style="max-width:56ch">${c.auto?'Speech recognition marked the words in coral. It can make mistakes, so listen back and tap any word to fix it.':'Tap every word that was misread, skipped, or needed help. Tap again to undo.'}</p>
     <p class="pass">${ws.map((w,i)=>`<button data-pw="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w.d)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="pfin">Make my lesson plan</button></div>`;return}
@@ -610,28 +692,45 @@ function renderPara(){if(st.para&&(!STR()[st.para.story]||STR()[st.para.story].t
     <div style="display:grid;gap:12px;width:100%">${d.missed.map((x,i)=>`<div class="card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px"><span class="chunks">${x.p.map(s=>`<button class="chunk" data-hw="${esc(s)}">${esc(s)}</button>`).join('')}</span><span class="ctl"><button class="btn" data-pc="${i}">Clap it</button><button class="btn ${d.done&&d.done[x.w]?'ok':''}" data-pk="${i}">${d.done&&d.done[x.w]?'I can read it':'Tick when read'}</button></span></div>`).join('')}</div>
     <div class="ctl"><button class="btn" id="pback">Back to lesson plan</button></div>`;return}
   renderPlan()}
+function report(d){const acc=d.acc>=98?'Independent level: this text is comfortable to read alone.':d.acc>=95?'Instructional level: good for practice with some support.':'Frustration level: this text is too hard to read alone for now. Re-read it with support, or try an easier one.';
+  const adv=track()==='adv',w=d.wpm,flu=!adv?'':w<100?'Building fluency: well below the usual Year 7 to 10 range. Re-reading the same article three times is the fastest way to speed up.':w<140?'Developing: a little below the typical Year 7 to 10 range of about 140 to 170 words a minute.':w<=180?'On track for Years 7 to 10.':'Strong and fast. Check understanding with the pop quiz.';
+  const qz=d.quiz?(d.quiz.score===d.quiz.n?'Understanding: all quiz questions right.':`Understanding: ${d.quiz.score} of ${d.quiz.n} quiz questions right.`):'';
+  return `<div class="card"><h2>Reading report</h2><ul><li><b>Accuracy ${d.acc}%.</b> ${acc}</li>${adv?`<li><b>Speed ${w} correct words a minute.</b> ${flu}</li>`:''}${qz?`<li><b>${qz}</b>${d.quiz.miss.length?' Review:<ul>'+d.quiz.miss.map(m=>`<li>${esc(m.q)} <i>Answer: ${esc(m.a)}</i></li>`).join('')+'</ul>':''}</li>`:''}</ul>${adv?'<p class="hint">Speed bands are approximate, based on common oral reading fluency norms for the middle school years.</p>':''}</div>`}
 function renderPlan(){const d=st.para;if(!d){pr.step='pick';renderPara();return}const A=d.an,S=STR()[d.story];
-  if(!A.missed.length){$('pbox').innerHTML=`<div class="res"><h2 style="font-size:32px">Every word read correctly</h2><p>${d.acc}% accuracy at ${d.wpm} correct words a minute on "${esc(S.t)}". ${track()==='adv'?'Try a harder article, or work on the Advanced skills.':'Try another story, or move up to Level 8 for four-syllable words.'}</p><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pnew">Read another story</button></div></div>`;return}
+  if(!A.missed.length){$('pbox').innerHTML=`<div class="res"><h2 style="font-size:32px">Every word read correctly</h2>${report(d)}<p>${d.acc}% accuracy at ${d.wpm} correct words a minute on "${esc(S.t)}". ${track()==='adv'?'Try a harder article, or work on the Advanced skills.':'Try another story, or move up to Level 8 for four-syllable words.'}</p><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pnew">Read another story</button></div></div>`;return}
   const days=[];A.pats.forEach((P,i)=>days.push(`<b>Day ${i+1}: ${esc(P.n)}.</b> Teach the tip, read the practice words out loud, then practise ${P.missed.map(esc).join(', ')}.`));
   days.push(`<b>Day ${days.length+1}: Review.</b> Use "Practise my words" for all ${A.missed.length} words, then read these sentences from the story until they sound smooth.`);
   days.push(`<b>Day ${days.length+1}: Re-read.</b> Read "${esc(S.t)}" again and compare the score with today's.`);
   $('pbox').innerHTML=`<div class="res"><div><div class="count">Lesson plan from "${esc(S.t)}", ${esc(d.date)}</div><h2 style="font-size:clamp(28px,4vw,40px);line-height:1.1">${A.missed.length} ${A.missed.length===1?'word':'words'} to work on${A.pats[0]?`, mostly ${esc(A.pats[0].n.toLowerCase())}`:''}</h2></div>
-  <div class="stats"><div class="stat"><strong>${d.acc}%</strong>words read correctly</div><div class="stat"><strong>${d.wpm}</strong>correct words a minute</div><div class="stat"><strong>${A.missed.length}</strong>hard words</div></div>
+  <div class="stats"><div class="stat"><strong>${d.acc}%</strong>words read correctly</div><div class="stat"><strong>${d.wpm}</strong>correct words a minute</div><div class="stat"><strong>${A.missed.length}</strong>hard words</div>${d.quiz?`<div class="stat"><strong>${d.quiz.score}/${d.quiz.n}</strong>pop quiz</div>`:''}</div>
+  ${report(d)}
   <div><h2>Hard words</h2><div class="wchips">${A.missed.map(wordChip).join('')}</div></div>
   ${A.pats.map((P,i)=>`<div class="card"><div class="count">Focus ${i+1}: missed ${P.missed.length} of ${P.total}</div><h2>${esc(P.n)}</h2><p>${esc(P.tip)}</p><p class="hint">Missed in the story:</p><div class="wchips">${A.missed.filter(x=>P.missed.includes(x.w)).map(wordChip).join('')}</div>${P.practice.length?`<p class="hint">More words to practise:</p><div class="wchips">${P.practice.map(wordChip).join('')}</div>`:''}</div>`).join('')}
   <div><h2>5-day plan, 10 to 15 minutes a day</h2><ol>${days.map(x=>`<li>${x}</li>`).join('')}</ol>${A.sents.length?`<p class="hint">Sentences to re-read:</p><ul>${A.sents.map(s=>`<li class="rd">${esc(s)}</li>`).join('')}</ul>`:''}</div>
   <div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pprac">Practise my words</button><button class="btn" id="pcopy">Copy plan</button><button class="btn" id="pnew">Read another story</button></div></div>`}
 function planText(){const d=st.para,A=d.an,S=STR()[d.story];return [`Lesson plan from "${S.t}" (${d.date})`,`${d.acc}% read correctly, ${d.wpm} correct words a minute.`,`Hard words: ${A.missed.map(x=>x.p.join('-')).join(', ')}`,'',...A.pats.map((P,i)=>`Focus ${i+1}: ${P.n}\n${P.tip}\nMissed: ${P.missed.join(', ')}\nPractise: ${P.practice.map(x=>x.w).join(', ')}`),'',`Sentences to re-read:\n${A.sents.join('\n')}`].join('\n')}
 let ptick=null;
+function liveMark(c,toks){const P=storyWords(c.s).map(w=>clean(w.d).toLowerCase());let p=0;const hit=[];for(const t of toks){for(let k=p;k<Math.min(P.length,p+6);k++){if(P[k]===t){hit.push(k);p=k+1;break}}}
+  const box=$('ppass');if(!box)return;hit.forEach(k=>{const e=box.querySelector(`[data-i="${k}"]`);if(e)e.classList.add('heard')})}
+function listenArticle(c){const ws=storyWords(c.s),sents=[];let cur=[];ws.forEach((w,i)=>{cur.push(i);if(/[.!?]["”]?$/.test(w.d)){sents.push(cur);cur=[]}});if(cur.length)sents.push(cur);
+  const hi=k=>{const box=$('ppass');if(!box)return;box.querySelectorAll('.say').forEach(e=>e.classList.remove('say'));(sents[k]||[]).forEach(i=>{const e=box.querySelector(`[data-i="${i}"]`);if(e)e.classList.add('say')})};
+  sayQueue(sents.map(ix=>({t:ix.map(i=>ws[i].d).join(' '),gap:250})),hi,()=>hi(-1))}
+function startQuiz(c){const Q=ADV_QUIZ[STR()[c.s].t];if(!Q){c.step='plan';return false}c.qi=0;c.qscore=0;c.qmiss=[];newQq(c);c.step='quiz';return true}
+function newQq(c){const q=ADV_QUIZ[STR()[c.s].t][c.qi];c.qopts=shuf(q[1]);c.qdone=false;c.qpick=-1}
 function paraClick(b){const c=pr,d=b.dataset;
+  if(d.qo!=null&&c.step==='quiz'&&!c.qdone){const Q=ADV_QUIZ[STR()[c.s].t],q=Q[c.qi],i=+d.qo;c.qpick=i;c.qdone=true;c.qok=c.qopts[i]===q[1][0];if(c.qok){c.qscore++;earn(1);say('Correct!')}else{c.qmiss.push({q:q[0],a:q[1][0]});say('Not quite. The answer is: '+q[1][0])}renderPara();return true}
   if(d.ps!=null){c.s=+d.ps;renderPara();const e=$('pgo');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});return true}
   if(d.pw!=null){const i=+d.pw;c.miss.has(i)?c.miss.delete(i):c.miss.add(i);b.classList.toggle('miss');return true}
   if(d.hw){say(d.hw,st.set.rate*.8);return true}
+  if(d.tw){say(d.tw,st.set.rate*.85);return true}
   if(d.pc!=null){const x=st.para.missed[+d.pc];sayQueue([...x.p.map(s=>({t:s,r:st.set.rate*.8,gap:350})),{t:x.w}]);return true}
   if(d.pk!=null){const x=st.para.missed[+d.pk];st.para.done=st.para.done||{};if(!st.para.done[x.w]){st.para.done[x.w]=true;st.learned[x.w]=true;earn(1);say('Great! '+x.w)}renderPara();return true}
-  const a={pgo:async()=>{c.miss=new Set();c.auto=false;c.audio=null;c.micErr='';if(c.recOn||c.autoOn)await startMic(c);c.t0=Date.now();c.step='reading';renderPara();clearInterval(ptick);ptick=setInterval(()=>{const e=$('ptime');if(!e){clearInterval(ptick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
+  const a={pgo:async()=>{if(synth)synth.cancel();c.miss=new Set();c.auto=false;c.audio=null;c.micErr='';c.onHear=c.autoOn?(t=>liveMark(c,t)):null;if(c.recOn||c.autoOn)await startMic(c);c.t0=Date.now();c.step='reading';renderPara();clearInterval(ptick);ptick=setInterval(()=>{const e=$('ptime');if(!e){clearInterval(ptick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
     pdone:()=>{clearInterval(ptick);c.secs=(Date.now()-c.t0)/1000;b.disabled=true;b.textContent='One moment';stopMic(()=>{autoMark(c,storyWords(c.s).map(w=>w.d).join(' '));c.step='mark';renderPara()},c)},
-    pfin:()=>{const an=analyse(c.s,c.miss),n=an.n;st.para={date:todayStr(),story:c.s,title:STR()[c.s].t,acc:Math.round((1-c.miss.size/n)*100),wpm:Math.round((n-c.miss.size)/Math.max(c.secs,1)*60),missed:an.missed,an,done:{}};earn(2);save();c.step='plan';renderPara()},
+    pfin:()=>{const an=analyse(c.s,c.miss),n=an.n;st.para={date:todayStr(),story:c.s,title:STR()[c.s].t,acc:Math.round((1-c.miss.size/n)*100),wpm:Math.round((n-c.miss.size)/Math.max(c.secs,1)*60),missed:an.missed,an,done:{}};earn(2);save();if(track()!=='adv'||!startQuiz(c))c.step='plan';renderPara()},
+    pqnext:()=>{const Q=ADV_QUIZ[STR()[c.s].t];if(++c.qi<Q.length){newQq(c);renderPara()}else{st.para.quiz={score:c.qscore,n:Q.length,miss:c.qmiss};save();c.step='plan';renderPara()}},
+    pqread:()=>{const q=ADV_QUIZ[STR()[c.s].t][c.qi];sayQueue([{t:q[0],gap:400},...c.qopts.map((o,i)=>({t:`${i+1}. ${o}`,gap:300}))])},
+    plisten:()=>{c.step='listen';renderPara();listenArticle(c)},
     pshow:()=>{c.step='plan';renderPara()},pnew:()=>{c.step='pick';renderPara()},pprac:()=>{c.step='practice';renderPara()},pback:()=>{c.step='plan';renderPara()},
     pcopy:()=>{try{navigator.clipboard.writeText(planText()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy failed'})}catch(e){b.textContent='Copy failed'}}};
   if(a[b.id]){a[b.id]();return true}return false}
