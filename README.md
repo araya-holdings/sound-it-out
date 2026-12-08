@@ -25,6 +25,10 @@ The app has a light theme with a left-hand menu grouped into Start, Reading: wor
 - **My progress**: stars, a daily streak and words learned per level.
 - **Reading settings**: font (Andika, Lexend, Atkinson Hyperlegible), text size, letter and line spacing, page tint, speech speed and voice.
 
+## Read-aloud instructions
+
+For Student 1 (and any Learn to read student) the app reads each page's instructions aloud when the page changes. "Read this page to me" in the menu repeats them, and a setting turns it on or off for any student. The app picks the most natural voice the device offers (for example the "Natural" voices in Microsoft Edge, or Google and enhanced voices in Chrome and Safari), and a specific voice can be chosen in settings.
+
 ## Log in
 
 Each student logs in with a 4-digit PIN, chosen the first time they log in. "Log out" in the menu returns to the student picker. A forgotten PIN can be reset under Settings and students. PINs are stored on the device only, so they keep students on their own profile but are not real security.

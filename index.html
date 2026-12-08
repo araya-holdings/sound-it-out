@@ -180,6 +180,7 @@ ul.cpass{padding-left:2em}
   <label class="who"><span>Student</span><select id="who" aria-label="Student"></select></label>
   <nav class="menu" id="menu" aria-label="Sections"></nav>
   <button class="gear" id="gear" aria-controls="panel">Settings and students</button>
+  <button class="gear" id="hearins">🔊 Read this page to me</button>
   <button class="gear" id="logout">Log out</button>
 </aside>
 <main>
@@ -273,7 +274,8 @@ ul.cpass{padding-left:2em}
   <label for="slh">Space between lines</label><input type="range" id="slh" min="14" max="24" step="1">
   <label>Page colour</label><div class="sw" id="stint"></div>
   <label for="srate">Reading speed</label><input type="range" id="srate" min="0.5" max="1.1" step="0.05">
-  <label for="svoice">Voice</label><select id="svoice"><option value="">Default voice</option></select>
+  <label for="svoice">Voice</label><select id="svoice"><option value="">Most natural voice on this device</option></select>
+  <label><input type="checkbox" id="sins" style="width:20px;height:20px;vertical-align:middle"> Read instructions aloud on every page</label>
   <label><input type="checkbox" id="sruler" style="width:20px;height:20px;vertical-align:middle"> Reading ruler on sentences</label>
   <div class="prev">The big dog ran up the hill.</div>
   <h2 style="margin-top:28px">Students</h2>
@@ -349,16 +351,26 @@ function save(){try{localStorage.setItem(skey(),JSON.stringify(st))}catch(e){}}
 /* ---------- speech ---------- */
 const synth=window.speechSynthesis;let voices=[];
 function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
-  $('svoice').innerHTML='<option value="">Default voice</option>'+voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');$('svoice').value=st.set.voice}
-function utter(text,rate){const u=new SpeechSynthesisUtterance(text);u.rate=rate||st.set.rate;u.lang='en-US';const v=voices.find(v=>v.name===st.set.voice);if(v){u.voice=v;u.lang=v.lang}return u}
+  $('svoice').innerHTML='<option value="">Most natural voice on this device</option>'+voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');$('svoice').value=st.set.voice}
+function bestVoice(){const sc=v=>(/natural|neural/i.test(v.name)?60:0)+(/online/i.test(v.name)?20:0)+(/premium|enhanced|siri/i.test(v.name)?40:0)+(/google/i.test(v.name)?25:0)+(/samantha|karen|daniel|catherine/i.test(v.name)?15:0)+(/en[-_]AU/i.test(v.lang)?8:/en[-_](GB|US)/i.test(v.lang)?4:0)+(v.localService===false?5:0)-(/espeak|compact|novelty|zarvox|whisper|bad news|bells/i.test(v.name)?100:0);
+  return voices.slice().sort((a,b)=>sc(b)-sc(a))[0]}
+function utter(text,rate){const u=new SpeechSynthesisUtterance(text);u.rate=rate||st.set.rate;u.lang='en-US';const v=voices.find(v=>v.name===st.set.voice)||bestVoice();if(v){u.voice=v;u.lang=v.lang}return u}
 function say(text,rate){if(!synth)return;synth.cancel();synth.speak(utter(text,rate))}
 function sayQueue(items,each,done){if(!synth){done&&done();return}synth.cancel();let i=0;
   const next=()=>{if(i>=items.length){done&&done();return}const it=items[i];each&&each(i);const u=utter(it.t,it.r);u.onend=()=>{i++;setTimeout(next,it.gap||120)};u.onerror=u.onend;synth.speak(u)};next()}
 
+/* ---------- read instructions aloud ---------- */
+const insOn=()=>st.set.readIns!=null?st.set.readIns:(curProf().id==='s1'||track()==='core');
+let lastIns='',insT=null;
+function insText(){const sec=SECTIONS.map(id=>$(id)).find(x=>x&&!x.hidden);if(!sec)return '';
+  return [...sec.querySelectorAll('h2,.hint,.ins')].filter(e=>!e.closest('[hidden],details:not([open]),.noread')&&!e.querySelector('h2,.hint')).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).map(t=>/[.!?:]$/.test(t)?t:t+'.').join(' ')}
+function speakIns(force){if(!synth||!$('login').hidden||(pr&&pr.live)||(pl&&pl.live))return;const t=insText();if(!t)return;if(!force&&t===lastIns)return;lastIns=t;if(force)synth.cancel();synth.speak(utter(t,Math.max(.85,Math.min(1,st.set.rate+.1))))}
+function insWatch(){if(insOn()){clearTimeout(insT);insT=setTimeout(()=>speakIns(false),450)}}
+
 /* ---------- settings ---------- */
 function applySet(){const s=st.set,r=document.documentElement.style;
   r.setProperty('--rf',`'${s.font}',sans-serif`);r.setProperty('--rs',s.size+'px');r.setProperty('--ls',(s.ls/100)+'em');r.setProperty('--lh',s.lh/10);
-  document.body.dataset.tint=s.tint;$('sfont').value=s.font;$('ssize').value=s.size;$('sls').value=s.ls;$('slh').value=s.lh;$('srate').value=s.rate;$('sruler').checked=s.ruler;
+  document.body.dataset.tint=s.tint;$('sfont').value=s.font;$('ssize').value=s.size;$('sls').value=s.ls;$('slh').value=s.lh;$('srate').value=s.rate;$('sruler').checked=s.ruler;$('sins').checked=insOn();
   $('stint').innerHTML=TINTS.map(([n,c])=>`<button aria-label="${n}" aria-pressed="${n===s.tint}" data-t="${n}" style="background:${c}"></button>`).join('');
   $('rsent').classList.toggle('ruled',s.ruler)}
 
@@ -958,8 +970,8 @@ function wordMark(ok){if(!pl||pl.part!=='words'||pl.step!=='item')return;if(ok)p
 function renderPlace(){const box=$('cbox'),R=placeRes();
   if(!pl){box.innerHTML=`<h2 style="font-size:clamp(28px,4vw,38px);margin:0 0 6px">Placement check</h2><p class="hint" style="max-width:62ch;font-size:17px">Four short parts find the right level for reading words, understanding, vocabulary and grammar. Each part gets harder as the student succeeds and stops when it gets too hard. It takes about 15 minutes.${placed()?'':' The lessons open once the check is finished.'}</p>
     <div class="card" style="display:grid;gap:18px;margin-top:18px;max-width:760px">${PARTS.map(([k,n],i)=>{const r=R[k];const [res,f]=!r?['Not done yet',0]:k==='words'?[`Level ${r.lvl} of 10 · ${yLabel(WY[r.lvl])}`,r.lvl/10]:k==='under'?[r.lvl?`${PASSAGES[r.lvl-1].y} passage understood · ${yLabel(UY[r.lvl])}`:'Below the Year 1 passage',r.lvl/6]:k==='vocab'?[`${VSIZE[r.band]} words · ${yLabel(VY[r.band])}`,r.band/6]:[`Level ${r.lvl} of 5 · ${yLabel(GY[r.lvl])}`,r.lvl/5];
-      return `<div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${i+1}. ${esc(n)}</b><span class="${r?'pres':'hint'}">${esc(res)}</span></div><div class="meter"><span style="width:${Math.round(f*100)}%"></span></div></div>`}).join('')}</div>
-    <div class="ctl" style="justify-content:flex-start;margin-top:18px">${placed()?'<button class="btn go" id="pgoplan">See my lesson plan</button><button class="btn" id="pall">Do the check again</button>':`<button class="btn go" id="pall">${PARTS.some(p=>R[p[0]])?'Continue the check':'Start the check'}</button>`}</div>`;return}
+      return `<div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${i+1}. ${esc(n)}</b><span class="${r?'pres':'hint'} noread">${esc(res)}</span></div><div class="meter"><span style="width:${Math.round(f*100)}%"></span></div></div>`}).join('')}</div>
+    ${placed()?'':`<p class="ins" style="margin:18px 0 0;font-size:17px">When you are ready, tap ${PARTS.some(p=>R[p[0]])?'Continue the check':'Start the check'}.</p>`}<div class="ctl" style="justify-content:flex-start;margin-top:18px">${placed()?'<button class="btn go" id="pgoplan">See my lesson plan</button><button class="btn" id="pall">Do the check again</button>':`<button class="btn go" id="pall">${PARTS.some(p=>R[p[0]])?'Continue the check':'Start the check'}</button>`}</div>`;return}
   const head=`<div class="ctl" style="justify-content:space-between;margin-bottom:12px"><span class="count">${esc(PARTS.find(p=>p[0]===pl.part)[1])}</span><button class="btn" id="pquit">Stop</button></div>`;
   if(pl.part==='words'){const L=pl.L[pl.lv];
     if(pl.step==='ready'){box.innerHTML=head+`<div class="card board"><h2>Read each word out loud</h2><p class="hint" style="max-width:54ch;font-size:17px">A helper marks each word: "Read it" if it was read correctly without help, or "Not yet" if it was wrong, skipped or needed help. ${SR&&!framed?'With listening switched on, the app also marks words it hears read correctly.':''}</p>${SR&&!framed?`<label style="font-weight:600"><input type="checkbox" id="plauto" ${pl.autoOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Listen and mark automatically</label>`:''}<div class="ctl"><button class="btn go" id="pwgo">Start</button></div></div>`;return}
@@ -1111,13 +1123,16 @@ function lgKey(k){if(k==='del'){lg.pin=lg.pin.slice(0,-1);lg.err='';renderLogin(
   if(!p.pin){if(!lg.first){lg.first=lg.pin;lg.pin='';renderLogin();return}
     if(lg.first!==lg.pin){lg={id:p.id,pin:'',err:"The PINs didn't match. Choose a PIN again."};renderLogin();return}p.pin=hashPin(lg.pin);saveProf();enterAs(p.id);return}
   if(hashPin(lg.pin)===p.pin){enterAs(p.id);return}lg={id:p.id,pin:'',err:'That PIN is not right. Try again.'};renderLogin()}
-function enterAs(id){try{sessionStorage.setItem('sio-who',id)}catch(e){}lg={id:null,pin:''};$('login').hidden=true;if(id!==prof.cur)switchTo(id);else render()}
+function enterAs(id){lastIns='';try{sessionStorage.setItem('sio-who',id)}catch(e){}lg={id:null,pin:''};$('login').hidden=true;if(id!==prof.cur)switchTo(id);else render()}
 function logout(){try{sessionStorage.removeItem('sio-who')}catch(e){}save();lg={id:null,pin:''};renderLogin()}
 function renderPins(){$('pinlist').innerHTML=prof.list.map(x=>`<div class="vrow"><b>${esc(x.name)}</b><span class="hint">${x.pin?'PIN set':'No PIN yet'}</span>${x.pin?`<button class="btn" data-rpin="${esc(x.id)}">Reset PIN</button>`:''}</div>`).join('')}
 $('login').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset;
   if(d.lg){lg={id:d.lg,pin:''};renderLogin()}else if(d.lgback){lg={id:null,pin:''};renderLogin()}else if(d.key)lgKey(d.key)});
 document.addEventListener('keydown',e=>{if($('login').hidden||!lg.id)return;if(/^[0-9]$/.test(e.key))lgKey(e.key);else if(e.key==='Backspace')lgKey('del')});
 $('logout').addEventListener('click',logout);
+$('hearins').addEventListener('click',()=>speakIns(true));
+$('sins').addEventListener('change',e=>{st.set.readIns=e.target.checked;save();if(e.target.checked){lastIns='';speakIns(true)}else if(synth)synth.cancel()});
+try{new MutationObserver(insWatch).observe(document.querySelector('main'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
 $('pinlist').addEventListener('click',e=>{const b=e.target.closest('[data-rpin]');if(!b)return;const p=prof.list.find(x=>x.id===b.dataset.rpin);if(p){delete p.pin;saveProf();renderPins()}});
 $('gear').addEventListener('click',renderPins);
 $('stren').addEventListener('click',()=>{const v=$('stname').value.trim();if(!v)return;curProf().name=v.slice(0,40);saveProf();renderHead()});
