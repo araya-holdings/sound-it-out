@@ -169,6 +169,8 @@ ul.cpass{padding-left:2em}
 .lgwho{display:grid;gap:10px;width:100%}.lgwho .btn{min-height:64px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
 .dots{display:flex;gap:14px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--deep)}.dots i.on{background:var(--deep)}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}.pad .btn{min-height:64px;font-size:24px;padding:0}
+@media print{.side,#lv,.note,.rctl,.vpop,.login{display:none!important}.app{display:block}body{background:#fff}.card{box-shadow:none}}
+.rep h3{margin:18px 0 6px;font-size:18px}.rep table{border-collapse:collapse;width:100%}.rep td,.rep th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.rep th{font-size:13px;color:var(--muted);font-weight:600}
 .linkb{border:0;background:none;padding:2px 0;color:var(--blue);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -252,6 +254,7 @@ ul.cpass{padding-left:2em}
     </div>
   </section>
 
+  <section id="report" hidden><div id="rbox"></div></section>
   <section id="prog" hidden>
     <div class="stats" id="pstats"></div>
     <div class="split" style="margin-top:24px">
@@ -327,7 +330,7 @@ const MENU=[['Start',[['check','Placement check'],['plan','My lesson plan']]],
  ['Reading: understanding',[['para',()=>track()==='adv'?'Read an article':'Read a story'],['comp','Comprehension skills'],['read','Read sentences']]],
  ['Vocabulary',[['vocq','Word meanings'],['vocab','My words']]],
  ['Grammar',[['gram','Grammar practice']]],
- ['Me',[['prog','My progress']]]];
+ ['Me',[['prog','My progress'],['report','Report for my teacher']]]];
 const SECTIONS=MENU.flatMap(g=>g[1].map(x=>x[0])),LVTABS=['blend','syl','read','pick'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kind=g=>g.length>1?(/[aeiou]/.test(g)?'t':'d'):('aeiou'.includes(g)?'v':'');
@@ -381,7 +384,7 @@ function streak(){const set=new Set(st.days);let d=new Date(),n=0;const f=x=>x.g
 
 /* ---------- side menu ---------- */
 function placed(){const R=st.place||{};return PARTS.every(p=>R[p[0]])}
-function showTab(id){if(id==='check')return true;if(!placed())return false;const l=st.place.words.lvl;
+function showTab(id){if(id==='check'||id==='report')return true;if(!placed())return false;const l=st.place.words.lvl;
   return ({sounds:l<=1,blend:l<8,syl:l>=3&&l<=8,pick:l<=4,read:l<8})[id]??true}
 const wlMin=()=>{const R=st.place||{};return R.words?Math.max(0,Math.min(R.words.lvl,9)-1):0};
 const blMin=()=>Math.min(wlMin(),7);
@@ -742,8 +745,8 @@ function paraClick(b){const c=pr,d=b.dataset;
   if(d.pk!=null){const x=st.para.missed[+d.pk];st.para.done=st.para.done||{};if(!st.para.done[x.w]){st.para.done[x.w]=true;st.learned[x.w]=true;earn(1);say('Great! '+x.w)}renderPara();return true}
   const a={pgo:async()=>{if(synth)synth.cancel();c.miss=new Set();c.auto=false;c.audio=null;c.micErr='';c.onHear=c.autoOn?(t=>liveMark(c,t)):null;if(c.recOn||c.autoOn)await startMic(c);c.t0=Date.now();c.step='reading';renderPara();clearInterval(ptick);ptick=setInterval(()=>{const e=$('ptime');if(!e){clearInterval(ptick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
     pdone:()=>{clearInterval(ptick);c.secs=(Date.now()-c.t0)/1000;b.disabled=true;b.textContent='One moment';stopMic(()=>{autoMark(c,storyWords(c.s).map(w=>w.d).join(' '));c.step='mark';renderPara()},c)},
-    pfin:()=>{const an=analyse(c.s,c.miss),n=an.n;st.para={date:todayStr(),story:c.s,title:STR()[c.s].t,acc:Math.round((1-c.miss.size/n)*100),wpm:Math.round((n-c.miss.size)/Math.max(c.secs,1)*60),missed:an.missed,an,done:{}};earn(2);save();if(track()!=='adv'||!startQuiz(c))c.step='plan';renderPara()},
-    pqnext:()=>{const Q=ADV_QUIZ[STR()[c.s].t];if(++c.qi<Q.length){newQq(c);renderPara()}else{st.para.quiz={score:c.qscore,n:Q.length,miss:c.qmiss};save();c.step='plan';renderPara()}},
+    pfin:()=>{const an=analyse(c.s,c.miss),n=an.n;st.para={date:todayStr(),story:c.s,title:STR()[c.s].t,acc:Math.round((1-c.miss.size/n)*100),wpm:Math.round((n-c.miss.size)/Math.max(c.secs,1)*60),missed:an.missed,an,done:{}};(st.hist=st.hist||[]).push({date:todayStr(),title:STR()[c.s].t,acc:st.para.acc,wpm:st.para.wpm,hard:an.missed.length});if(st.hist.length>60)st.hist.shift();earn(2);save();if(track()!=='adv'||!startQuiz(c))c.step='plan';renderPara()},
+    pqnext:()=>{const Q=ADV_QUIZ[STR()[c.s].t];if(++c.qi<Q.length){newQq(c);renderPara()}else{st.para.quiz={score:c.qscore,n:Q.length,miss:c.qmiss};if(st.hist&&st.hist.length&&st.hist[st.hist.length-1].title===st.para.title)st.hist[st.hist.length-1].quiz=c.qscore+'/'+Q.length;save();c.step='plan';renderPara()}},
     pqread:()=>{const q=ADV_QUIZ[STR()[c.s].t][c.qi];sayQueue([{t:q[0],gap:400},...c.qopts.map((o,i)=>({t:`${i+1}. ${o}`,gap:300}))])},
     plisten:()=>{c.step='listen';renderPara();listenArticle(c)},
     pshow:()=>{c.step='plan';renderPara()},pnew:()=>{c.step='pick';renderPara()},pprac:()=>{c.step='practice';renderPara()},pback:()=>{c.step='plan';renderPara()},
@@ -1058,6 +1061,43 @@ function gramClick(b){const d=b.dataset;
   const a={gnext:()=>{newGq();renderGram()},gread:()=>sayQueue([{t:gp.q[0],gap:400},...gp.o.map((o,i)=>({t:`${i+1}. ${o}`,gap:300}))])};
   if(a[b.id]){a[b.id]();return true}return false}
 
+
+/* ---------- time tracking + teacher report ---------- */
+const AREA={check:'Placement check',plan:'Lesson plan',words:'Reading words',sounds:'Reading words',blend:'Reading words',syl:'Reading words',pick:'Reading words',para:'Reading and understanding',comp:'Reading and understanding',read:'Reading and understanding',vocq:'Vocabulary',vocab:'Vocabulary',gram:'Grammar'};
+let lastAct=Date.now();['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
+setInterval(()=>{if(!st||!$('login').hidden||document.visibilityState==='hidden'||Date.now()-lastAct>120000)return;const a=AREA[st.tab];if(!a)return;
+  const t=st.time=st.time||{},d=todayStr(),x=t[d]=t[d]||{};x[a]=Math.round(((x[a]||0)+.5)*10)/10;if(!st.days.includes(d))st.days.push(d);save()},30000);
+function daysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function reportParts(){const p=curProf(),R=placeRes(),out=[],since=daysAgo(6);
+  out.push(['Placement check',PARTS.map(([k,n])=>{const r=R[k];if(!r)return [n,'Not done yet'];
+    const v=k==='words'?`Level ${r.lvl} of 10, ${yLabel(WY[r.lvl])}`:k==='under'?(r.lvl?`${PASSAGES[r.lvl-1].y} passage, ${yLabel(UY[r.lvl])}`:'Below the Year 1 passage'):k==='vocab'?`${VSIZE[r.band]} words, ${yLabel(VY[r.band])}`:`Level ${r.lvl} of 5, ${yLabel(GY[r.lvl])}`;return [n,`${v} (${r.date})`]})]);
+  const T=st.time||{},wk={};let tot=0;Object.keys(T).filter(d=>d>=since).forEach(d=>Object.entries(T[d]).forEach(([a,m])=>{wk[a]=(wk[a]||0)+m;tot+=m}));
+  const act=st.days.filter(d=>d>=since).length;
+  out.push(['Last 7 days',[['Days practised',`${act} of 7`],['Time on task',`${Math.round(tot)} minutes`],...Object.entries(wk).sort((a,b)=>b[1]-a[1]).map(([a,m])=>['  '+a,`${Math.round(m)} minutes`]),['Stars earned (all time)',String(st.stars)],['Days in a row',String(streak())]]]);
+  const pr=[],L=wordLevels();Object.entries(st.wl||{}).forEach(([l,x])=>{if(x.n)pr.push([`Word lists, ${L[l].name}`,`${x.c} of ${x.n} read first time (${Math.round(x.c/x.n*100)}%)`])});
+  Object.entries(st.vb||{}).forEach(([b,x])=>{if(x.n)pr.push([`Word meanings, ${VBAND_NAMES[b]}`,`${x.c} of ${x.n} right (${Math.round(x.c/x.n*100)}%)`])});
+  Object.entries(st.gr||{}).forEach(([g,x])=>{if(x.n)pr.push([`Grammar, ${GRAM[g].name} (${GRAM[g].y})`,`${x.c} of ${x.n} right (${Math.round(x.c/x.n*100)}%)`])});
+  CMP().forEach(k=>{const r=(st.comp||{})[k.id];if(r&&r.n)pr.push([`Skill: ${k.n}`,`score ${r.s}/100, ${r.c} of ${r.n} right`])});
+  const lw=Object.keys(st.learned||{}).length;if(lw)pr.push(['Words marked as read in blending and word lists',String(lw)]);
+  out.push(['Practice results',pr.length?pr:[['','No practice yet']]]);
+  const H=(st.hist||[]).slice(-8).reverse();if(!H.length&&st.para)H.push({date:st.para.date,title:st.para.title,acc:st.para.acc,wpm:st.para.wpm,hard:(st.para.missed||[]).length,quiz:st.para.quiz?st.para.quiz.score+'/'+st.para.quiz.n:''});
+  out.push(['Reading aloud (most recent first)',H.length?H.map(h=>[`${h.title} (${h.date})`,`${h.acc}% accuracy, ${h.wpm} correct words a minute, ${h.hard} hard words${h.quiz?', quiz '+h.quiz:''}`]):[['','No stories or articles read yet']]]);
+  const miss=st.para&&st.para.missed?st.para.missed.map(x=>x.w):[],V=st.vocab||{},learn=Object.keys(V).filter(w=>!V[w].known);
+  out.push(['Words to work on',[['Hard words from the last reading',miss.slice(0,25).join(', ')||'None'],['Word meanings still being learned',learn.slice(0,25).join(', ')||'None']]]);
+  return {title:`Reading report: ${p.name}, Year ${p.year||7}`,date:todayStr(),out}}
+function reportText(){const r=reportParts();return `${r.title}\nMade on ${r.date} by Sound It Out\n\n`+r.out.map(([h,rows])=>`${h.toUpperCase()}\n`+rows.map(([a,b])=>a?`- ${a.trim()}: ${b}`:`- ${b}`).join('\n')).join('\n\n')}
+function renderReport(){const r=reportParts(),em=prof.teacher||'';
+  $('rbox').innerHTML=`<div class="card rep"><div class="count">Made on ${esc(r.date)}</div><h2 style="font-size:clamp(26px,3.5vw,34px)">${esc(r.title)}</h2><p class="hint">This report sums up the placement check, time spent and practice results. Send it to your teacher when you finish a session.</p>
+   <div class="rctl" style="display:grid;gap:10px;margin:14px 0;max-width:560px"><label for="tmail" style="font-weight:600">Teacher's email</label><input id="tmail" class="tin" type="email" value="${esc(em)}" placeholder="teacher@example.com" autocomplete="email">
+   <div class="ctl" style="justify-content:flex-start"><button class="btn go" id="rmail">Email the report</button>${navigator.share?'<button class="btn" id="rshare">Share</button>':''}<button class="btn" id="rcopy">Copy</button><button class="btn" id="rprint">Print or save as PDF</button></div><p class="fb" id="rfb" aria-live="polite" style="font-size:15px"></p></div>
+   ${r.out.map(([h,rows])=>`<h3>${esc(h)}</h3><table class="noread">${rows.map(([a,b])=>`<tr>${a?`<th style="width:45%">${esc(a.trim())}</th>`:''}<td ${a?'':'colspan="2"'}>${esc(b)}</td></tr>`).join('')}</table>`).join('')}</div>`}
+document.addEventListener('change',e=>{if(e.target.id==='tmail'){prof.teacher=e.target.value.trim();saveProf()}});
+document.addEventListener('click',e=>{const b=e.target.closest('#rmail,#rshare,#rcopy,#rprint');if(!b)return;const txt=reportText(),r=reportParts(),fb=$('rfb');
+  if(b.id==='rmail'){const em=($('tmail').value||'').trim().replace(/[\s?&#]/g,'');prof.teacher=em;saveProf();if(!/^[^@]+@[^@]+\.[^@]+$/.test(em)){fb.textContent="Type the teacher's email first.";$('tmail').focus();return}
+    const url=`mailto:${em}?subject=${encodeURIComponent(r.title)}&body=${encodeURIComponent(txt)}`;const a=document.createElement('a');a.href=url;a.target='_top';document.body.appendChild(a);try{a.click()}catch(_){}a.remove();fb.textContent='Your email app should open with the report. Press Send there.'}
+  if(b.id==='rshare'){navigator.share({title:r.title,text:txt}).catch(()=>{})}
+  if(b.id==='rcopy'){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{fb.textContent='Copied. Paste it into a message to your teacher.'},()=>{fb.textContent='Could not copy here. Use Email or Print instead.'})}
+  if(b.id==='rprint'){try{window.print()}catch(_){}}});
 /* ---------- progress ---------- */
 function renderProg(){renderProg0();const R=placeRes(),Y=levels(),c=[['Reading words',Y.w],['Understanding',Y.u],['Vocabulary',Y.v],['Grammar',Y.g]].filter(x=>x[1]!=null);
   if(c.length)$('pstats').insertAdjacentHTML('afterbegin',c.map(([n,y])=>`<div class="stat"><strong style="font-size:clamp(24px,3vw,32px)">${esc(yLabel(y))}</strong>${esc(n)} (placement)</div>`).join(''))}
@@ -1074,7 +1114,7 @@ function renderProg0(){if(track()==='adv'){const C=CMP().map(k=>({k,r:cscore(k.i
   const cm=CMP().map(k=>({k,r:cscore(k.id)})).filter(x=>x.r.n);$('pbars').insertAdjacentHTML('beforeend',cm.length?'<h2 style="margin-top:16px">Understanding skills</h2>'+cm.map(({k,r})=>`<div class="bar"><b style="font-weight:600">${esc(k.n.split(' ').slice(0,3).join(' '))}</b><div><span style="width:${r.s}%"></span></div><em>${r.s} / 100</em></div>`).join(''):'');
   const ls=Object.keys(st.learned);$('plist').innerHTML=ls.length?ls.map(w=>`<span>${esc(w)}</span>`).join(''):'<p class="hint">Words you blend and mark as read will show up here.</p>'}
 
-function render(){renderHead();({check:renderPlace,plan:renderLesson,words:renderWords,vocq:renderVocq,gram:renderGram,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,comp:renderComp,vocab:renderVocab,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
+function render(){renderHead();({check:renderPlace,report:renderReport,plan:renderLesson,words:renderWords,vocq:renderVocq,gram:renderGram,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,comp:renderComp,vocab:renderVocab,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
