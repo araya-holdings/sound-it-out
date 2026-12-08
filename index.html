@@ -13,34 +13,42 @@
    COLOUR tinted reading ground (yellow default, switchable), deep blue header field, coral vowels, gold vowel teams, plum digraphs
    TYPE Lexend for the interface, Andika (or chosen font) for everything the learner reads
    LAYOUT header band with level and tabs; activity board on top; on phone: title, board, controls stacked */
-:root{color-scheme:light dark;--bg:light-dark(#fff3c4,#1a1d29);--ink:light-dark(#1d2540,#f4eedb);--card:light-dark(#fffdf5,#262a3a);--line:light-dark(#e3d39a,#3b4058);--muted:light-dark(#545a70,#bdb9aa);--blue:#2f6fdb;--deep:light-dark(#1f4fae,#16244a);--coral:#e4513b;--gold:#f2b53b;--plum:#7a4cc2;--ok:#17865c;--rf:'Andika',sans-serif;--rs:30px;--ls:.04em;--lh:1.7}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-body[data-tint=cream]{--bg:light-dark(#fbf3e4,#1d1b22)}
-body[data-tint=blue]{--bg:light-dark(#dcebff,#161e2e)}
-body[data-tint=green]{--bg:light-dark(#dff3df,#16221c)}
-body[data-tint=peach]{--bg:light-dark(#ffe3d3,#241a1a)}
-body[data-tint=white]{--bg:light-dark(#ffffff,#15161c)}
+:root{color-scheme:light;--page:#f4f6fb;--bg:#fff6d6;--ink:#1d2540;--card:#ffffff;--line:#e2e6ef;--muted:#545a70;--blue:#2f6fdb;--deep:light-dark(#1f4fae,#16244a);--coral:#e4513b;--gold:#f2b53b;--plum:#7a4cc2;--ok:#17865c;--rf:'Andika',sans-serif;--rs:30px;--ls:.04em;--lh:1.7}
+body[data-tint=cream]{--bg:#fbf3e4}
+body[data-tint=blue]{--bg:#e3efff}
+body[data-tint=green]{--bg:#e3f4e3}
+body[data-tint=peach]{--bg:#ffe8db}
+body[data-tint=white]{--bg:#ffffff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 'Lexend',system-ui,sans-serif;overflow-x:clip;min-height:100%}
+body{background:var(--page);color:var(--ink);font:16px/1.55 'Lexend',system-ui,sans-serif;overflow-x:clip;min-height:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-header{background:var(--deep);color:#fff;padding-top:18px}
-.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;max-width:1240px;margin:0 auto}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 auto 0 0;font-weight:700}
-.lv{display:flex;gap:6px;flex-wrap:wrap}
-.lv button{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:600}
-.lv button[aria-pressed=true]{background:#fff;color:#1f4fae;border-color:#fff}
-.gear{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--gold);color:#1d2540;font-weight:700}
-nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:14px auto 0;scrollbar-width:none}
-nav button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:14px 14px 0 0;background:#ffffff1f;color:#fff;font-weight:600}
-nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
-main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:16px}
+h1.brand{font-size:24px;line-height:1.1;letter-spacing:-.02em;margin:0 10px;font-weight:700;color:var(--deep)}
+.brand small{display:block;font-size:13px;font-weight:400;color:var(--muted);letter-spacing:0;margin-top:4px}
+.who{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted);margin:0 10px}
+.who select{min-height:42px;border-radius:10px;border:1px solid var(--line);background:#f8f9fc;color:var(--ink);font:inherit;font-size:15px;padding:0 10px}
+.menu{display:flex;flex-direction:column;gap:2px;flex:1}
+.menu h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 12px 4px;font-weight:600}
+.menu button{display:block;width:100%;text-align:left;min-height:40px;padding:8px 12px;border:0;border-radius:10px;background:none;font-weight:500;font-size:15px;color:var(--ink)}
+.menu button:hover{background:#f1f4fa}
+.menu button[aria-current=page]{background:#e6eeff;color:var(--deep);font-weight:700}
+.menu button .tag{float:right;font-size:12px;font-weight:600;color:var(--ok)}
+.gear{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#f8f9fc;color:var(--ink);font-weight:600}
+.lv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.lv button{min-height:40px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600}
+.lv button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lv[hidden]{display:none}
+@media(max-width:800px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;z-index:10;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px;gap:10px;display:grid;grid-template-columns:1fr auto;align-items:center}
+ h1.brand{font-size:20px;margin:0}.brand small{display:none}.who{margin:0;grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;gap:8px}.menu{grid-column:1/-1;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}.menu h3{display:none}.menu button{flex:none;width:auto;white-space:nowrap;background:#f4f6fb}.gear{min-height:38px}}
+main{max-width:1180px;width:100%;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
 section[hidden]{display:none}
 .split{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
-.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,32px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 1px 2px #1d254008;padding:clamp(18px,3vw,32px)}
+.card.board{background:var(--bg)}
 .board{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
 .pic{font-size:clamp(72px,12vw,120px);line-height:1}
 .hint{color:var(--muted);font-size:15px;margin:0}
@@ -133,9 +141,6 @@ ul.cpass{padding-left:2em}
 .story{display:grid;gap:4px;text-align:left;min-height:64px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:600;line-height:1.3}
 .story span{font-weight:400;font-size:13px;color:var(--muted)}
 .story[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}.story[aria-pressed=true] span{color:#fff}
-.who{display:flex;align-items:center;gap:8px;font-weight:600}
-.who select{min-height:44px;border-radius:12px;border:2px solid #ffffff55;background:transparent;color:#fff;font:inherit;padding:0 10px;max-width:220px}
-.who option{color:#1d2540}
 .tin{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .pass span.heard{color:var(--ok);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
 .pass span.say{background:color-mix(in srgb,var(--gold) 40%,transparent);border-radius:4px}
@@ -145,26 +150,43 @@ ul.cpass{padding-left:2em}
 .vrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
 .vrow .btn{min-height:40px;padding:0 14px}
 .warn{background:var(--coral);color:#fff;padding:10px 16px;border-radius:12px;margin-bottom:16px}
-@media(max-width:600px){.tile{min-width:48px;height:56px;font-size:28px}.speak{width:100px;height:100px}nav button{padding:0 14px}}
+@media(max-width:600px){.tile{min-width:48px;height:56px;font-size:28px}.speak{width:100px;height:100px}}
+.pparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px;width:100%}
+.ppart{display:grid;gap:8px;align-content:start;text-align:left}.ppart h2{font-size:20px;margin:0}.ppart .btn{justify-self:start}
+.ppart.done{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.pres{margin:0;font-weight:600;color:var(--deep)}.ppart:not(.done) .pres{color:var(--muted);font-weight:400}
+#cbox{text-align:left;align-items:stretch}
+.ptw{font-size:calc(var(--rs) * 1.6);font-weight:700;margin:8px 0;text-align:center;word-break:break-word}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.lv4{display:grid;gap:6px;align-content:start}.lv4 strong{font-size:24px;line-height:1.15}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.week>div{display:grid;gap:6px;align-content:start;padding:12px;border-radius:14px;background:var(--page)}
+.blk{display:block;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;border-left:5px solid}
+.b-w{background:#e6eeff;border-color:var(--blue)}.b-u{background:#e2f4ec;border-color:var(--ok)}.b-v{background:#fdebe7;border-color:var(--coral)}.b-g{background:#efe7fa;border-color:var(--plum)}
+.acts{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}.acts .linkb::before{content:'▸ ';text-decoration:none;display:inline-block;margin-right:4px}
+.linkb{border:0;background:none;padding:2px 0;color:var(--blue);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body data-tint="yellow">
-<header class="band">
-  <div class="hrow">
-    <h1>Sound It Out</h1>
-    <div class="lv" id="lv" aria-label="Level"></div>
-    <label class="who"><span>Student</span><select id="who" aria-label="Student"></select></label>
-    <button class="gear" id="gear" aria-controls="panel">Reading settings</button>
-  </div>
-  <nav id="tabs" role="tablist"></nav>
-</header>
+<div class="app">
+<aside class="side" aria-label="Menu">
+  <h1 class="brand">Sound It Out<small>Reading, vocabulary and grammar</small></h1>
+  <label class="who"><span>Student</span><select id="who" aria-label="Student"></select></label>
+  <nav class="menu" id="menu" aria-label="Sections"></nav>
+  <button class="gear" id="gear" aria-controls="panel">Settings and students</button>
+</aside>
 <main>
+  <div class="lv" id="lv" aria-label="Level" hidden></div>
   <div class="warn" id="nospeech" hidden>This browser can't read aloud. Try Chrome, Edge or Safari to hear the sounds.</div>
 
   <section id="check" hidden>
-    <div class="card board" id="cbox"></div>
+    <div id="cbox"></div>
   </section>
+  <section id="plan" hidden><div id="planbox"></div></section>
+  <section id="words" hidden><div id="wbox"></div></section>
+  <section id="vocq" hidden><div id="vqbox"></div></section>
+  <section id="gram" hidden><div id="gbox"></div></section>
 
   <section id="sounds" class="split">
     <div class="card board" id="sfocus"></div>
@@ -232,6 +254,7 @@ ul.cpass{padding-left:2em}
   </section>
   <p class="note">Sounds use your device's built-in voice. Progress is saved in this browser only.</p>
 </main>
+</div>
 
 <div class="vpop card" id="vpop" hidden role="dialog" aria-label="Word meaning"></div>
 <aside class="panel" id="panel" hidden aria-label="Reading settings">
@@ -248,6 +271,8 @@ ul.cpass{padding-left:2em}
   <div class="prev">The big dog ran up the hill.</div>
   <h2 style="margin-top:28px">Students</h2>
   <label for="stname">Name of this student</label><div style="display:flex;gap:8px"><input id="stname" class="tin"><button class="btn" id="stren">Rename</button></div>
+  <label for="styear">School year of this student</label><select id="styear"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option><option value="7">Year 7</option><option value="8">Year 8</option><option value="9">Year 9</option><option value="10">Year 10</option><option value="11">Year 11</option><option value="12">Year 12</option></select>
+  <p class="hint">The lesson plan compares each placement level with this school year.</p>
   <label for="stnew">Add a student</label><input id="stnew" class="tin" placeholder="Name">
   <select id="sttrack" style="margin-top:8px"><option value="core">Learn to read (sounds to Year 4–6 skills)</option><option value="adv">Advanced reading (Years 7–10)</option></select>
   <div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn go" id="stadd">Add student</button></div>
@@ -287,8 +312,13 @@ const LEVELS=[
 ].map(l=>({...l,words:l.words.map(([s,p])=>({parts:s.split(','),w:s.split(',').join(''),pic:p}))}));
 const SYL=[[['rab','bit'],'🐰'],[['bas','ket'],'🧺'],[['pen','cil'],'✏️'],[['sun','set'],'🌅'],[['pic','nic'],'🧺'],[['ba','na','na'],'🍌'],[['but','ter','fly'],'🦋'],[['di','no','saur'],'🦕'],[['el','e','phant'],'🐘'],[['hel','i','cop','ter'],'🚁']];
 const TINTS=[['yellow','#fff3c4'],['cream','#fbf3e4'],['blue','#dcebff'],['green','#dff3df'],['peach','#ffe3d3'],['white','#ffffff']];
-const TABS_ADV=[['para','Read an article'],['comp','Advanced skills'],['vocab','My words'],['prog','My progress']];
-const TABS_ALL=[['check','Reading check'],['sounds','Sounds'],['blend','Blend words'],['syl','Syllables'],['read','Read'],['para','Read a story'],['comp','Understand'],['pick','Listen and pick'],['prog','My progress']];
+const MENU=[['Start',[['check','Placement check'],['plan','My lesson plan']]],
+ ['Reading: words',[['words','Word lists'],['sounds','Letter sounds'],['blend','Blend words'],['syl','Syllables'],['pick','Listen and pick']]],
+ ['Reading: understanding',[['para',()=>track()==='adv'?'Read an article':'Read a story'],['comp','Comprehension skills'],['read','Read sentences']]],
+ ['Vocabulary',[['vocq','Word meanings'],['vocab','My words']]],
+ ['Grammar',[['gram','Grammar practice']]],
+ ['Me',[['prog','My progress']]]];
+const SECTIONS=MENU.flatMap(g=>g[1].map(x=>x[0])),LVTABS=['blend','syl','read','pick'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kind=g=>g.length>1?(/[aeiou]/.test(g)?'t':'d'):('aeiou'.includes(g)?'v':'');
 const $=id=>document.getElementById(id);
@@ -299,6 +329,7 @@ const KEY='sound-it-out-v1',PKEY='sound-it-out-students';
 let prof;try{prof=JSON.parse(localStorage.getItem(PKEY)||'null')}catch(e){prof=null}
 if(!prof||!prof.list||!prof.list.length)prof={list:[{id:'s1',name:'Student 1',track:'core'}],cur:'s1'};
 if(!prof.list.some(x=>x.id==='s2')&&!prof.list.some(x=>x.track==='adv'))prof.list.push({id:'s2',name:'Student 2',track:'adv'});
+prof.list.forEach(x=>{if(x.year==null)x.year=x.id==='s2'||x.track==='adv'?9:7});
 const curProf=()=>prof.list.find(x=>x.id===prof.cur)||prof.list[0];
 const track=()=>curProf().track==='adv'?'adv':'core';
 const skey=()=>curProf().id==='s1'?KEY:KEY+'-'+curProf().id;
@@ -328,13 +359,13 @@ function earn(n){st.stars+=n;const t=todayStr();if(!st.days.includes(t))st.days.
 function streak(){const set=new Set(st.days);let d=new Date(),n=0;const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   if(!set.has(f(d)))d.setDate(d.getDate()-1);while(set.has(f(d))){n++;d.setDate(d.getDate()-1)}return n}
 
-/* ---------- header ---------- */
-function renderHead(){$('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===st.level}" aria-label="${l.name}: ${l.sub}" title="${l.sub}">${i+1}</button>`).join('')+`<span class="lvn">${esc(lvl().name)}: ${esc(lvl().sub)}</span>`;
-  const T=tabs();if(!T.some(t=>t[0]===st.tab))st.tab=T[0][0];
-  $('tabs').innerHTML=T.map(([id,n])=>`<button role="tab" data-tab="${id}" aria-selected="${id===st.tab}">${n}</button>`).join('');
-  [...TABS_ALL,['vocab']].forEach(([id])=>{$(id).hidden=id!==st.tab});$('lv').hidden=track()==='adv';
-  $('who').innerHTML=prof.list.map(x=>`<option value="${esc(x.id)}" ${x.id===prof.cur?'selected':''}>${esc(x.name)}${x.track==='adv'?' · Advanced, Years 7–10':' · Beginner'}</option>`).join('');$('stname').value=curProf().name}
-const tabs=()=>track()==='adv'?TABS_ADV:TABS_ALL;
+/* ---------- side menu ---------- */
+function renderHead(){if(!SECTIONS.includes(st.tab))st.tab='check';
+  $('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===st.level}" aria-label="${l.name}: ${l.sub}" title="${l.sub}">${i+1}</button>`).join('')+`<span class="hint">${esc(lvl().name)}: ${esc(lvl().sub)}</span>`;
+  const R=st.place||{},done=k=>k==='check'&&['words','under','vocab','gram'].every(p=>R[p]);
+  $('menu').innerHTML=MENU.map(([g,items])=>`<h3>${esc(g)}</h3>`+items.map(([id,n])=>`<button data-nav="${id}" ${id===st.tab?'aria-current="page"':''}>${esc(typeof n==='function'?n():n)}${done(id)?'<span class="tag">Done</span>':''}</button>`).join('')).join('');
+  SECTIONS.forEach(id=>{$(id).hidden=id!==st.tab});$('lv').hidden=!LVTABS.includes(st.tab);
+  $('who').innerHTML=prof.list.map(x=>`<option value="${esc(x.id)}" ${x.id===prof.cur?'selected':''}>${esc(x.name)} · Year ${esc(x.year||7)}</option>`).join('');$('stname').value=curProf().name;$('styear').value=String(curProf().year||7)}
 
 /* ---------- sounds ---------- */
 function renderSounds(){const [g,w,p]=SOUNDS[st.si];const at=w.indexOf(g);
@@ -389,42 +420,6 @@ function pickIt(b){if(!quiz||quiz.done)return;const o=b.dataset.o;
 
 /* ---------- reading check ---------- */
 let ck=null;const shuf=a=>a.slice().sort(()=>Math.random()-.5);
-function newCheck(){const g=SOUNDS.map(x=>x[0]);
-  const snd=CK_SND.map(a=>({a,o:shuf([a,...shuf(g.filter(x=>x!==a&&x.length===a.length)).slice(0,3)])}));
-  const words=LEVELS.flatMap((l,li)=>[0,3,6].map(k=>{const w=l.words[k];return {li,a:w.w,o:shuf([w,...shuf(l.words.filter(x=>x!==w)).slice(0,2)]).map(x=>({w:x.w,pic:x.pic}))}}));
-  ck={step:'intro',i:0,snd,words,sr:[],wr:[],t0:0,secs:0,miss:new Set()}}
-function place(){const ok=LEVELS.map((_,li)=>ck.wr.filter((r,i)=>ck.words[i].li===li&&r).length>=2);let p=0;while(p<LEVELS.length&&ok[p])p++;return p}
-function renderCheck(){if(!ck)newCheck();const c=ck,box=$('cbox');
-  if(c.step==='intro'){box.innerHTML=`<h2 style="font-size:32px">Let's find the best place to start</h2><p class="hint" style="max-width:52ch;font-size:17px">This check takes about 5 minutes and has 3 parts: letter sounds, single words, and a short page to read out loud. A grown-up can sit beside the reader to help mark the page. There are no wrong answers here, only a starting point.</p>${st.diag?`<p class="hint">Last check: ${esc(st.diag.date)}, starting point ${esc(LEVELS[st.diag.level].name)}.</p>`:''}<div class="ctl"><button class="btn go" id="cstart">Start the check</button>${st.diag?'<button class="btn" id="cshow">See last results</button>':''}</div>`;return}
-  if(c.step==='snd'){const it=c.snd[c.i];box.innerHTML=`<div class="count">Part 1 of 3: sounds. ${c.i+1} of ${c.snd.length}</div><button class="speak" id="csay">Hear the sound</button><p class="fb">Which tile makes that sound?</p><div class="row">${it.o.map(g=>`<button class="tile big ${kind(g)}" data-ca="${esc(g)}">${esc(g)}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
-  if(c.step==='word'){const it=c.words[c.i];box.innerHTML=`<div class="count">Part 2 of 3: words. ${esc(LEVELS[it.li].name)}, word ${c.i%3+1} of 3</div><p class="word rd" style="font-size:calc(var(--rs) * 2)">${esc(it.a)}</p><p class="fb">Read the word, then tap its picture.</p><div class="opts pics">${it.o.map(o=>`<button class="opt" data-ca="${esc(o.w)}" aria-label="picture choice">${o.pic}</button>`).join('')}</div><div class="ctl"><button class="btn" data-ca="">I'm not sure</button></div>`;return}
-  const pl=Math.max(0,Math.min(place(),LEVELS.length)-1),words=PAGES[pl].split(' ');c.pl=pl;
-  if(c.step==='page'){box.innerHTML=`<div class="count">Part 3 of 3: read a page (${esc(LEVELS[pl].name)})</div>${c.t0?`<div class="timer" id="ctime">0:00</div><p class="pass">${esc(PAGES[pl])}</p><div class="ctl"><button class="btn ok" id="cdone">I've finished</button></div>`:`<p class="hint" style="max-width:50ch;font-size:17px">Read the page out loud at your own pace. The page appears when you press Start, and a timer runs while you read.</p>${micOpts()}<div class="ctl"><button class="btn go" id="cgo">Start reading</button></div>`}`;
-    if(c.t0&&(c.recOn||c.autoOn)&&c.live)box.insertAdjacentHTML('afterbegin','<p class="fb" style="color:var(--coral)">● Listening</p>');return}
-  if(c.step==='mark'){box.innerHTML=`<h2>Which words were tricky?</h2>${c.micErr?`<p class="fb" style="color:var(--coral)">${esc(c.micErr)}</p>`:''}${c.audio?`<audio controls src="${c.audio}" style="width:100%;max-width:520px"></audio>`:''}<p class="hint" style="max-width:56ch">${c.auto?'Speech recognition marked the words in coral as not heard. It can make mistakes, so listen back and tap any word to fix it.':'Tap every word that was missed, misread, or needed help. Tap again to undo. If every word was right, just press Done.'}</p><p class="pass">${words.map((w,i)=>`<button data-cm="${i}" class="${c.miss.has(i)?'miss':''}">${esc(w)}</button>`).join(' ')}</p><div class="ctl"><button class="btn ok" id="cfin">Done</button></div>`;return}
-  renderResult()}
-function finishCheck(){const c=ck,words=PAGES[c.pl].split(' '),n=words.length,p=place(),acc=1-c.miss.size/n,wpm=Math.round((n-c.miss.size)/Math.max(c.secs,1)*60);
-  const sndOk=c.sr.filter(Boolean).length;let level=p===0?0:Math.min(p,LEVELS.length-1);if(p>0&&p<LEVELS.length&&acc<.9)level=c.pl;
-  st.diag={date:todayStr(),snd:sndOk,sndN:c.snd.length,words:c.wr.filter(Boolean).length,wordsN:c.words.length,acc:Math.round(acc*100),wpm,secs:Math.round(c.secs),passed:p,level,
-    missedSnd:c.snd.filter((it,i)=>!c.sr[i]).map(it=>it.a),hard:[...new Set([...c.miss].map(i=>clean(words[i]).toLowerCase()).filter(Boolean))]};
-  st.level=level;c.step='done';earn(3)}
-function renderResult(){const d=st.diag;if(!d){ck.step='intro';renderCheck();return}const L=LEVELS[d.level],slow=d.wpm<30||d.acc<90,pre=d.snd<7;
-  const plan=[];
-  if(pre)plan.push(`Start each session with <b>Sounds</b> for 5 minutes. Practise the sounds below until they come quickly.`);
-  plan.push(`Practise <b>Blend words</b> at <b>${esc(L.name)}</b> (${esc(L.sub)}). Tap each tile, then blend. Aim to read every word without the tiles.`);
-  if(d.passed>=LEVELS.length&&d.acc>=90)plan.push(`All ${LEVELS.length} levels went well. Keep reading short real books out loud, and use <b>Syllables</b> for longer words.`);
-  plan.push(`Read the <b>${esc(L.name)}</b> sentences in <b>Read</b>: first "Word by word", then read it alone, then press "I read it".`);
-  if(d.acc<90)plan.push(`Accuracy on the page was ${d.acc}%. Below 90% reading gets frustrating, so stay at this level and re-read the same sentences until they feel easy.`);
-  if(d.wpm<30)plan.push(`Reading speed was ${d.wpm} words a minute. Re-reading the same short text 3 times builds speed. Bigger text and the reading ruler can help.`);
-  else plan.push(`Reading speed was ${d.wpm} correct words a minute. Keep going with daily practice of 10 to 15 minutes.`);
-  if(d.hard.length)plan.push(`Tap the tricky words below to hear them, then try reading them again.`);
-  $('cbox').innerHTML=`<div class="res"><div><div class="count">Reading check, ${esc(d.date)}</div><h2 style="font-size:clamp(28px,4vw,40px);line-height:1.1">Starting point: ${esc(L.name)}, ${esc(L.sub.toLowerCase())}</h2></div>
-  <div class="stats"><div class="stat"><strong>${d.snd}/${d.sndN}</strong>sounds known</div><div class="stat"><strong>${d.words}/${d.wordsN}</strong>words read</div><div class="stat"><strong>${d.acc}%</strong>page accuracy</div><div class="stat"><strong>${d.wpm}</strong>correct words a minute</div></div>
-  <div><h2>Your help plan</h2><ul>${plan.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  ${d.missedSnd.length?`<div><h2>Sounds to practise</h2><div class="row" style="justify-content:flex-start">${d.missedSnd.map(g=>`<button class="tile ${kind(g)}" data-cs="${esc(g)}">${esc(g)}</button>`).join('')}</div></div>`:''}
-  ${d.hard.length?`<div><h2>Tricky words</h2><div class="chips" style="justify-content:flex-start">${d.hard.map(w=>`<button data-hw="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`:''}
-  <div class="ctl" style="justify-content:flex-start"><button class="btn go" id="cplan">Start my plan</button>${slow?'<button class="btn" id="cset">Use easier-to-read settings</button>':''}<button class="btn" id="cagain">Check again</button></div>
-  <p class="hint">This check is a quick guide, not a formal assessment. If reading stays hard after a few weeks of practice, a teacher or reading specialist can test further.</p></div>`}
 let tick=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
@@ -447,22 +442,6 @@ function autoMark(c=ck,text=PAGES[ck.pl]){const P=text.split(' ').map(w=>clean(w
   for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=P[i]===H[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   const hit=new Set();let i=0,j=0;while(i<n&&j<m){if(P[i]===H[j]){hit.add(i);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
   c.miss=new Set(P.map((_,k)=>k).filter(k=>!hit.has(k)));c.auto=true}
-function checkClick(b){const c=ck,d=b.dataset;
-  if(d.ca!=null){if(c.step==='snd'){c.sr[c.i]=d.ca===c.snd[c.i].a;if(++c.i>=c.snd.length){c.step='word';c.i=0}}
-    else if(c.step==='word'){c.wr[c.i]=d.ca===c.words[c.i].a;const li=c.words[c.i].li,lvDone=c.i+1>=c.words.length||c.words[c.i+1].li!==li,fail=c.wr.filter((r,k)=>c.words[k].li===li&&r).length<2;if(++c.i>=c.words.length||(lvDone&&fail)){c.step='page';c.i=0}}
-    renderCheck();if(c.step==='snd')say(SND[c.snd[c.i].a]);return true}
-  if(d.cm!=null){const i=+d.cm;c.miss.has(i)?c.miss.delete(i):c.miss.add(i);b.classList.toggle('miss');return true}
-  if(d.cs){const i=SOUNDS.findIndex(x=>x[0]===d.cs);const w=SOUNDS[i][1];sayQueue([{t:SND[d.cs],gap:350},{t:w}]);return true}
-  if(d.hw){say(d.hw,st.set.rate*.8);return true}
-  const a={cstart:()=>{newCheck();ck.step='snd';renderCheck();say(SND[ck.snd[0].a])},cshow:()=>{ck.step='done';renderCheck()},csay:()=>say(SND[c.snd[c.i].a]),
-    cgo:async()=>{if(c.recOn||c.autoOn)await startMic();c.t0=Date.now();renderCheck();clearInterval(tick);tick=setInterval(()=>{const e=$('ctime');if(!e){clearInterval(tick);return}const s=Math.floor((Date.now()-c.t0)/1000);e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500)},
-    cdone:()=>{clearInterval(tick);c.secs=(Date.now()-c.t0)/1000;b.disabled=true;b.textContent='One moment';stopMic(()=>{autoMark();c.step='mark';renderCheck()})},
-    cfin:()=>{finishCheck();save();renderHead();renderCheck()},
-    cplan:()=>{st.tab=st.diag.snd<7?'sounds':'blend';st.bi=0;st.ri=0;quiz=null;render()},
-    cset:()=>{Object.assign(st.set,{size:Math.max(st.set.size,36),ls:Math.max(st.set.ls,8),lh:Math.max(st.set.lh,19),ruler:true,rate:Math.min(st.set.rate,.7)});applySet();save();b.textContent='Settings applied';b.disabled=true},
-    cagain:()=>{newCheck();ck.step='intro';renderCheck()}};
-  if(a[b.id]){a[b.id]();return true}return false}
-
 /* ---------- story reading + lesson plan ---------- */
 const STORIES_CORE=[
  {"c": "Football legends", "t": "Lionel Messi: small but unstoppable", "x": "Li·o·nel Mes·si grew up in Ro·sar·i·o, Ar·gen·ti·na. As a boy he was much small·er than his friends, and doc·tors found he need·ed spe·cial med·i·cine to help him grow. At thir·teen, he moved to Spain to join Bar·ce·lo·na. He felt home·sick, but he kept train·ing ev·ery day. Mes·si went on to score hun·dreds of goals for his club. In 2022, he fi·nal·ly led Ar·gen·ti·na to win the World Cup. His sto·ry shows that be·ing small nev·er stopped a big dream."},
@@ -871,8 +850,193 @@ function vocabClick(b){const d=b.dataset,V=st.vocab=st.vocab||{};
   const a={vfc:()=>{vs.fc={order:shuf(Object.keys(V)),i:0,k:0,show:false};renderVocab()},vback:()=>{vs.fc=null;renderVocab()},vshow:()=>{vs.fc.show=true;renderVocab();say(V[vs.fc.order[vs.fc.i]].m)},
     vknew:()=>{const w=vs.fc.order[vs.fc.i];V[w].known=(V[w].known||0)+1;vs.fc.k++;vs.fc.i++;vs.fc.show=false;earn(1);save();renderVocab()},vlearn:()=>{vs.fc.i++;vs.fc.show=false;renderVocab()}};
   if(a[b.id]){a[b.id]();return true}return false}
+/* ---------- placement and practice data ---------- */
+const WL_EXTRA=[
+ {name:'Level 9',sub:'Long everyday words (about Years 5 to 7)',words:'adventure temperature dangerous information especially government environment character vegetable explanation'.split(' ')},
+ {name:'Level 10',sub:'Academic words (about Years 8 to 10)',words:'approximately sophisticated environmental responsibility phenomenon simultaneously characteristic infrastructure controversial psychological'.split(' ')}];
+const wordLevels=()=>[...LEVELS.map(l=>({name:l.name,sub:l.sub,words:l.words.map(w=>w.w),parts:l.words.map(w=>l.syl?w.parts:[w.w])})),...WL_EXTRA.map(l=>({...l,parts:l.words.map(w=>autoSyl(w))}))];
+const WY=[0,.5,1,1.5,2,2.5,3,3.5,4,6,8.5],UY=[0,1,2,3.5,5.5,7.5,9.5],VY=[0,1,2.5,4.5,6.5,8.5,10.5],GY=[0,1.5,3.5,5.5,7.5,9.5];
+const VSIZE=['fewer than 1,000','about 1,000','about 2,000','about 4,000','about 6,000','about 9,000','12,000 or more'];
+const PASSAGES=[
+ {y:'Year 1',t:'Tom has a red ball. He kicks it to his dog, Max. Max runs and gets the ball. Then Max drops it in the mud! Tom laughs. "Now we both need a bath," he says.',q:[
+  ['What colour is the ball?',['Red','Blue','Green']],['What did Max do with the ball?',['Dropped it in the mud','Hid it under the bed','Gave it to a cat']],['Why do they need a bath?',['They got muddy','It is bedtime','Tom fell in a pool']]]},
+ {y:'Year 2',t:'Every spring, a pair of magpies builds a nest in the big gum tree at the end of our street. They use sticks, grass and even bits of wire. When the chicks hatch, the parents swoop at anyone who walks too close. Dad says they are only protecting their babies.',q:[
+  ['Where do the magpies build their nest?',['In a gum tree at the end of the street','On the roof of a house','In a bush at the park']],['What do they use to build it?',['Sticks, grass and wire','Mud and leaves','Paper and string']],['Why do the parents swoop?',['To protect their chicks','Because they are hungry','To play a game']]]},
+ {y:'Years 3 to 4',t:'Lena had practised her speech for a week, but when she stood up in front of the class, her mind went blank. She stared at her notes, took a slow breath and found the first line. Her voice shook at first, then grew stronger. When she finished, the class clapped, and Lena realised that being nervous did not mean she would fail.',q:[
+  ['What happened when Lena stood up?',['Her mind went blank','She left her notes at home','She started laughing']],['What helped her get started?',['Taking a slow breath and finding the first line','A friend whispering to her','The teacher reading for her']],['What did Lena learn?',["Being nervous doesn't mean you will fail",'Speeches are always easy','She should never speak in public']]]},
+ {y:'Years 5 to 6',t:"Antarctica is the coldest, windiest and driest continent on Earth. Although it is covered in ice, parts of it receive less rain and snow each year than the Sahara Desert, which is why scientists classify it as a desert. No people live there permanently, but thousands of researchers visit each year to study the climate, the wildlife and the ice itself, which holds clues about Earth's past.",q:[
+  ['Why is Antarctica called a desert?',['It receives very little rain or snow','It is covered in sand','It is very hot']],['Why do researchers visit?',['To study the climate, wildlife and ice','To go on holiday','To build cities']],['What does permanently mean?',['For all time, without leaving','For a short visit','Only in summer']]]},
+ {y:'Years 7 to 8',t:"When the first smartphones appeared, few people predicted how dramatically they would reshape daily life. Within a decade, they had replaced maps, cameras, music players and even wallets for millions of people. Yet this convenience came with costs. Researchers began documenting links between heavy phone use and poorer sleep, while teachers reported that constant notifications fragmented students' attention. The challenge now is not to reject the technology, but to develop habits that keep it working for us rather than against us.",q:[
+  ['What is the main idea?',['Smartphones changed life, bringing benefits and costs that need good habits','Smartphones should be banned','Maps are no longer needed']],['What evidence of costs does the writer give?',['Links to poorer sleep and broken attention','Phones are expensive','Phones break easily']],['What does fragmented mean here?',['Broken into pieces','Improved','Recorded']]]},
+ {y:'Years 9 to 10',t:"Critics of fast fashion argue that the industry's business model depends on persuading consumers that clothing is disposable. Garments are produced cheaply, often by workers paid below a living wage, and discarded after only a few wears, contributing to vast quantities of textile waste. Defenders counter that affordable clothing benefits low-income families and that the industry provides jobs in developing economies. Any meaningful reform, therefore, must weigh environmental and ethical concerns against economic realities.",q:[
+  ["What is the writer's purpose?",['To present both sides and argue for a balanced response','To sell clothes','To tell a story about one worker']],['Which argument do defenders of fast fashion make?',['Cheap clothing helps low-income families','Clothing is disposable','Workers are paid too little']],['What does counter mean here?',['Respond with an opposing argument','Agree completely','Count items']]]}];
+const VBANDS=[
+ [['happy','feeling glad and pleased'],['quick','fast'],['build','make something by putting parts together'],['angry','feeling very cross'],['begin','start'],['shout','call out loudly'],['tiny','very small'],['friend','someone you like and trust']],
+ [['enormous','extremely large'],['protect','keep safe from harm'],['whisper','speak very quietly'],['journey','a trip from one place to another'],['brave','willing to face danger'],['gather','bring together into one place'],['ordinary','normal; not special'],['wander','walk slowly without a clear plan']],
+ [['ancient','very old'],['reluctant','unwilling or hesitant'],['fragile','easily broken or damaged'],['predict','say what will happen in the future'],['cautious','careful to avoid danger'],['generous','happy to give and share'],['occasionally','sometimes, but not often'],['investigate','examine carefully to find out the truth']],
+ [['meticulous','very careful about small details'],['abundant','more than enough'],['hostile','unfriendly and aggressive'],['consequence','a result of an action'],['inevitable','certain to happen'],['scrutinise','examine very closely'],['diminish','become smaller or less'],['resilient','able to recover quickly from difficulty']],
+ [['ambiguous','open to more than one meaning'],['mitigate','make less severe'],['ubiquitous','found everywhere'],['cogent','clear and convincing'],['pragmatic','practical and realistic'],['advocate','publicly support an idea'],['contemporary','belonging to the present time'],['empirical','based on observation or experiment']],
+ [['ephemeral','lasting a very short time'],['obfuscate','make something unclear on purpose'],['juxtapose','place side by side to show contrast'],['perfunctory','done quickly with little care'],['esoteric','understood by only a small group'],['sanguine','hopeful and optimistic'],['recalcitrant','stubbornly refusing to obey'],['loquacious','talking a lot']]];
+const VBAND_NAMES=['Band 1: everyday words','Band 2: common story words','Band 3: upper primary words','Band 4: Years 7 to 8 words','Band 5: Years 9 to 10 words','Band 6: advanced words'];
+const GRAM=[
+ {name:'Level 1',y:'Years 1 to 2',qs:[
+  ['Which sentence is correct?',['I have a cat.','i have a cat.','I has a cat.'],'A sentence starts with a capital letter, and we say "I have".'],
+  ["What is the plural of 'fox'?",['foxes','foxs','foxies'],'Words ending in x add -es.'],
+  ["Choose the word: 'Yesterday she ___ to school.'",['walked','walk','walking'],"'Yesterday' means past tense: walked."],
+  ['Which word is a noun (a person, place or thing)?',['table','quickly','blue'],'A table is a thing.'],
+  ['Which sentence ends correctly?',['Where is my hat?','Where is my hat.','Where is my hat,'],'A question ends with a question mark.'],
+  ["Choose the word: 'The dogs ___ barking.'",['are','is','am'],"'Dogs' is plural, so we use 'are'."]]},
+ {name:'Level 2',y:'Years 3 to 4',qs:[
+  ["Choose the word: 'The children ___ playing outside.'",['are','is','was'],"'Children' is plural."],
+  ["What is the past tense of 'run'?",['ran','runned','runs'],'Run is irregular: run, ran, run.'],
+  ['Which sentence uses capital letters correctly?',['We went to Sydney in June.','we went to sydney in june.','We went to sydney in June.'],'Names of places and months need capitals.'],
+  ["Which word is an adjective in 'The tall girl laughed'?",['tall','girl','laughed'],'An adjective describes a noun: tall describes girl.'],
+  ["Which word is an adverb in 'He ran quickly home'?",['quickly','ran','home'],'Adverbs often tell how something is done.'],
+  ['Which sentence is correct?',["We're going to the park.","Were going to the park.","We'r going to the park."],"We're is short for we are."]]},
+ {name:'Level 3',y:'Years 5 to 6',qs:[
+  ['Which sentence is correct?',['Mia and I went to the park.','Me and Mia went to the park.','Mia and me went to the park.'],"Take the other person out: you would say 'I went', not 'me went'."],
+  ['Which shows a bone belonging to one dog?',["The dog's bone",'The dogs bone',"The dogs' bone"],"For one owner, add 's."],
+  ["Choose the conjunction: 'I was tired, ___ I kept running.'",['but','so','because'],"'But' shows contrast."],
+  ["Choose the word: '___ going to the beach.'",["They're",'Their','There'],"They're means they are."],
+  ['Which sentence uses commas in a list correctly?',['We packed apples, bread and juice.','We packed, apples bread and juice.','We packed apples bread, and, juice.'],'Commas separate items in a list.'],
+  ["Choose the pronoun: 'The team lifted ___ trophy.'",['its','it\'s','their\'s'],"Its (no apostrophe) shows ownership."]]},
+ {name:'Level 4',y:'Years 7 to 8',qs:[
+  ['Which sentence is punctuated correctly?',['When the bell rang, the students left.','When the bell rang the students, left.','When, the bell rang the students left.'],'Put a comma after an introductory clause.'],
+  ["'The ball was kicked by Sam.' This sentence is in the:",['passive voice','active voice','future tense'],'The subject receives the action. Active: Sam kicked the ball.'],
+  ["Choose the verb: 'Each of the players ___ a uniform.'",['has','have','are having'],"'Each' is singular."],
+  ["Choose the word: 'The company changed ___ logo.'",['its',"it's","its'"],"It's means it is. Its shows ownership."],
+  ['Which is a complex sentence (has a dependent clause)?',['Although it rained, we played.','It rained. We played.','It rained and we played.'],"'Although it rained' cannot stand alone."],
+  ["Choose the word: 'If I ___ you, I would apologise.'",['were','was','am'],'Use were for imagined situations.']]},
+ {name:'Level 5',y:'Years 9 to 10',qs:[
+  ['Which sentence uses a semicolon correctly?',['I wanted to go; however, it was raining.','I wanted to go, however; it was raining.','I wanted; to go however it was raining.'],'A semicolon joins two complete clauses.'],
+  ['Which sentence has parallel structure?',['She likes hiking, swimming and cycling.','She likes hiking, to swim and cycling.','She likes to hike, swimming and cycles.'],'Items in a list should share the same form.'],
+  ['Which sentence avoids a dangling modifier?',['Walking to school, I saw a rainbow.','Walking to school, a rainbow appeared.','A rainbow, walking to school, appeared.'],'The person walking must come right after the opening phrase.'],
+  ["Choose the word: 'To ___ should I address the letter?'",['whom','who','whose'],'Use whom as the object of a preposition (to whom).'],
+  ['Which sentence uses a colon correctly?',['She needed three things: time, money and luck.','She needed: time, money and luck.','She: needed three things, time money and luck.'],'A colon follows a complete clause to introduce a list.'],
+  ['Which sentence is correct?',['Neither the coach nor the players were ready.','Neither the coach nor the players was ready.','Neither the coach or the players were ready.'],'With neither/nor, the verb agrees with the nearer subject (players were).']]}];
+
+/* ---------- placement check (reading, vocabulary, grammar) ---------- */
+let pl=null;
+const PARTS=[['words','Reading: words','Read words out loud. They get harder as you go.'],['under','Reading: understanding','Read short passages and answer questions about them.'],['vocab','Vocabulary','Choose the meaning of each word. The words get harder.'],['gram','Grammar','Answer grammar questions that get harder.']];
+const yLabel=y=>y<=0?'Not yet at Foundation level':y<1?'Foundation':y>=10?'Year 10 or above':'about Year '+Math.round(y);
+function placeRes(){return st.place=st.place||{}}
+function startPart(k,chain){if(synth)synth.cancel();pl={part:k,chain:!!chain,autoOn:k==='words'&&!!SR&&!framed};
+  if(k==='words'){pl.L=wordLevels();pl.lv=0;pl.i=0;pl.ok=0;pl.passed=0;pl.items=shuf(pl.L[0].words).slice(0,5);pl.step='ready'}
+  if(k==='under'){const w=placeRes().words;const s=w?(w.lvl<=2?0:w.lvl<=4?1:w.lvl<=6?2:w.lvl<=8?3:w.lvl===9?4:5):2;pl.p=s;pl.tried=[];pl.best=0;pl.step='read'}
+  if(k==='vocab'){pl.b=0;pl.i=0;pl.ok=0;pl.passed=0;vItems();pl.step='q'}
+  if(k==='gram'){pl.g=0;pl.i=0;pl.ok=0;pl.passed=0;gItems();pl.step='q'}
+  renderPlace()}
+function vItems(){const band=VBANDS[pl.b];pl.items=shuf(band).slice(0,4).map(([w,m])=>({w,a:m,o:shuf([m,...shuf(band.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[1])])}));pl.i=0;pl.ok=0;newVq()}
+function newVq(){pl.done=false;pl.pick=-1}
+function gItems(){pl.items=shuf(GRAM[pl.g].qs).slice(0,4).map(q=>({q:q[0],a:q[1][0],o:shuf(q[1]),why:q[2]}));pl.i=0;pl.ok=0;pl.done=false}
+function finishPart(){const R=placeRes(),k=pl.part,d=todayStr();
+  if(k==='words')R.words={lvl:pl.passed,date:d};
+  if(k==='under')R.under={lvl:pl.best,date:d};
+  if(k==='vocab')R.vocab={band:pl.passed,date:d};
+  if(k==='gram')R.gram={lvl:pl.passed,date:d};
+  if(pl.sr||pl.live)stopMic(()=>{},pl);
+  syncTrack();earn(3);save();
+  if(pl.chain){const i=PARTS.findIndex(p=>p[0]===k);if(i<PARTS.length-1){startPart(PARTS[i+1][0],true);return}}
+  pl=null;if(PARTS.every(p=>R[p[0]])){st.tab='plan';render()}else renderPlace()}
+function syncTrack(){const R=placeRes();if(R.under||R.vocab){const adv=(R.under&&R.under.lvl>=5)||(R.vocab&&R.vocab.band>=4&&(!R.under||R.under.lvl>=4));curProf().track=adv?'adv':'core';saveProf();pr=null;cs=null}}
+function wordMark(ok){if(!pl||pl.part!=='words'||pl.step!=='item')return;if(ok)pl.ok++;pl.i++;
+  if(pl.i>=pl.items.length){if(pl.ok>=4){pl.passed=pl.lv+1;if(pl.lv+1<pl.L.length){pl.lv++;pl.i=0;pl.ok=0;pl.items=shuf(pl.L[pl.lv].words).slice(0,5)}else{finishPart();return}}else{finishPart();return}}
+  pl.hearFrom=(pl.heard||[]).length;renderPlace()}
+function renderPlace(){const box=$('cbox'),R=placeRes();
+  if(!pl){box.innerHTML=`<h2 style="font-size:clamp(28px,4vw,38px);margin:0 0 6px">Placement check</h2><p class="hint" style="max-width:62ch;font-size:17px">Four short parts find the right level for reading words, understanding, vocabulary and grammar. Each part gets harder as the student succeeds and stops when it gets too hard. The full check takes about 15 minutes, and parts can be done on different days.</p>
+    <div class="pparts">${PARTS.map(([k,n,dsc],i)=>{const r=R[k];const res=!r?'Not done yet':k==='words'?`Level ${r.lvl} of 10, ${yLabel(WY[r.lvl])}`:k==='under'?(r.lvl?`${PASSAGES[r.lvl-1].y} passage understood`:'Below Year 1 passage'):k==='vocab'?`Vocabulary ${VSIZE[r.band]} words`:`Grammar level ${r.lvl} of 5, ${yLabel(GY[r.lvl])}`;
+      return `<div class="card ppart ${r?'done':''}"><span class="count">Part ${i+1}</span><h2>${esc(n)}</h2><p class="hint">${esc(dsc)}</p><p class="pres">${esc(res)}</p><button class="btn ${r?'':'go'}" data-pp="${k}">${r?'Do again':'Start'}</button></div>`}).join('')}</div>
+    <div class="ctl" style="justify-content:flex-start;margin-top:18px"><button class="btn go" id="pall">${PARTS.some(p=>R[p[0]])?'Run the full check again':'Start the full check'}</button>${PARTS.some(p=>R[p[0]])?'<button class="btn" id="pgoplan">See my lesson plan</button>':''}</div>`;return}
+  const head=`<div class="ctl" style="justify-content:space-between;margin-bottom:12px"><span class="count">${esc(PARTS.find(p=>p[0]===pl.part)[1])}</span><button class="btn" id="pquit">Stop</button></div>`;
+  if(pl.part==='words'){const L=pl.L[pl.lv];
+    if(pl.step==='ready'){box.innerHTML=head+`<div class="card board"><h2>Read each word out loud</h2><p class="hint" style="max-width:54ch;font-size:17px">A helper marks each word: "Read it" if it was read correctly without help, or "Not yet" if it was wrong, skipped or needed help. ${SR&&!framed?'With listening switched on, the app also marks words it hears read correctly.':''}</p>${SR&&!framed?`<label style="font-weight:600"><input type="checkbox" id="plauto" ${pl.autoOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Listen and mark automatically</label>`:''}<div class="ctl"><button class="btn go" id="pwgo">Start</button></div></div>`;return}
+    const w=pl.items[pl.i];box.innerHTML=head+`<div class="card board"><div class="count">${esc(L.name)}: ${esc(L.sub)} · word ${pl.i+1} of ${pl.items.length}</div>${pl.live?'<p class="fb" style="color:var(--coral)">● Listening</p>':''}<p class="rd ptw">${esc(w)}</p><div class="ctl"><button class="btn ok" id="pwok">Read it</button><button class="btn" id="pwno">Not yet</button></div><div class="meter" style="width:min(320px,80%)"><span style="width:${pl.lv/pl.L.length*100}%"></span></div></div>`;return}
+  if(pl.part==='under'){const P=PASSAGES[pl.p];
+    if(pl.step==='read'){box.innerHTML=head+`<div class="card" style="display:grid;gap:14px"><span class="count">Passage ${pl.tried.length+1} · ${esc(P.y)}</span><p class="rd cpass">${tapText(P.t)}</p><p class="hint">Read the passage, out loud or silently. Then answer 3 questions.</p><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="pugo">I've read it</button></div></div>`;return}
+    const q=P.q[pl.qi];box.innerHTML=head+`<div class="card" style="display:grid;gap:14px"><span class="count">${esc(P.y)} passage · question ${pl.qi+1} of 3</span><details><summary style="cursor:pointer;color:var(--blue);font-weight:600">Look back at the passage</summary><p class="rd cpass">${esc(P.t)}</p></details><p style="font-size:20px;font-weight:600;margin:0">${esc(q[0])}</p><div class="copts">${pl.opts.map((o,i)=>`<button class="opt copt" data-pu="${i}">${esc(o)}</button>`).join('')}</div></div>`;return}
+  if(pl.part==='vocab'){const it=pl.items[pl.i];box.innerHTML=head+`<div class="card" style="display:grid;gap:14px"><span class="count">${esc(VBAND_NAMES[pl.b])} · word ${pl.i+1} of 4</span><p class="rd ptw" style="text-align:left">${esc(it.w)}</p><div class="ctl" style="justify-content:flex-start"><button class="btn" data-hw="${esc(it.w)}">Hear the word</button></div><p style="font-weight:600;margin:0">What does it mean?</p><div class="copts">${it.o.map((o,i)=>`<button class="opt copt" data-pv="${i}">${esc(o)}</button>`).join('')}<button class="opt copt" data-pv="-1" style="font-style:italic">I don't know</button></div></div>`;return}
+  if(pl.part==='gram'){const it=pl.items[pl.i];box.innerHTML=head+`<div class="card" style="display:grid;gap:14px"><span class="count">Grammar ${esc(GRAM[pl.g].name)} (${esc(GRAM[pl.g].y)}) · question ${pl.i+1} of 4</span><p style="font-size:20px;font-weight:600;margin:0">${esc(it.q)}</p><div class="copts">${it.o.map((o,i)=>`<button class="opt copt" data-pg="${i}">${esc(o)}</button>`).join('')}<button class="opt copt" data-pg="-1" style="font-style:italic">I don't know</button></div></div>`;return}}
+function placeClick(b){const d=b.dataset;
+  if(d.pp){startPart(d.pp,false);return true}
+  if(d.hw){say(d.hw,st.set.rate*.85);return true}
+  if(d.tw){say(d.tw,st.set.rate*.85);return true}
+  if(d.pu!=null&&pl){const P=PASSAGES[pl.p];if(pl.opts[+d.pu]===P.q[pl.qi][1][0])pl.ok++;if(++pl.qi<3){pl.opts=shuf(P.q[pl.qi][1]);renderPlace();return true}
+    pl.tried.push(pl.p);const pass=pl.ok>=2;if(pass)pl.best=Math.max(pl.best,pl.p+1);
+    const nx=pass?pl.p+1:pl.p-1;if(pl.tried.length<3&&nx>=0&&nx<PASSAGES.length&&!pl.tried.includes(nx)&&(pass||pl.best===0)){pl.p=nx;pl.step='read';renderPlace()}else finishPart();return true}
+  if(d.pv!=null&&pl){const it=pl.items[pl.i];if(+d.pv>=0&&it.o[+d.pv]===it.a)pl.ok++;else{st.vocab=st.vocab||{};if(!st.vocab[it.w])st.vocab[it.w]={pos:'',m:it.a,from:'Placement check',known:0,added:todayStr()}}
+    if(++pl.i>=4){if(pl.ok>=3){pl.passed=pl.b+1;if(++pl.b<VBANDS.length){vItems();renderPlace()}else finishPart()}else finishPart()}else renderPlace();return true}
+  if(d.pg!=null&&pl){const it=pl.items[pl.i];if(+d.pg>=0&&it.o[+d.pg]===it.a)pl.ok++;
+    if(++pl.i>=4){if(pl.ok>=3){pl.passed=pl.g+1;if(++pl.g<GRAM.length){gItems();renderPlace()}else finishPart()}else finishPart()}else renderPlace();return true}
+  const a={pall:()=>startPart('words',true),pgoplan:()=>{st.tab='plan';render()},pquit:()=>{if(pl&&(pl.live))stopMic(()=>{},pl);pl=null;renderPlace()},
+    pwgo:async()=>{pl.step='item';pl.heard=[];pl.hearFrom=0;if(pl.autoOn){pl.onHear=t=>{const w=clean(pl.items[pl.i]||'').toLowerCase();if(w&&t.slice(pl.hearFrom).includes(w)){pl.hearFrom=t.length;wordMark(true)}};await startMic(pl)}renderPlace()},
+    pwok:()=>wordMark(true),pwno:()=>wordMark(false),
+    pugo:()=>{pl.step='q';pl.qi=0;pl.ok=0;pl.opts=shuf(PASSAGES[pl.p].q[0][1]);renderPlace()}};
+  if(a[b.id]){a[b.id]();return true}return false}
+
+/* ---------- lesson plan ---------- */
+function levels(){const R=placeRes();return {w:R.words?WY[R.words.lvl]:null,u:R.under?UY[R.under.lvl]:null,v:R.vocab?VY[R.vocab.band]:null,g:R.gram?GY[R.gram.lvl]:null}}
+function renderLesson(){const box=$('planbox'),R=placeRes(),Y=levels(),target=+(curProf().year||7);
+  if(!PARTS.some(p=>R[p[0]])){box.innerHTML=`<div class="card board"><h2>No lesson plan yet</h2><p class="hint">Do the placement check first. The plan is built from its results.</p><button class="btn go" data-nav="check">Go to the placement check</button></div>`;return}
+  const A=[
+   {k:'w',n:'Reading words',lvl:R.words?`Level ${R.words.lvl} of 10`:'',y:Y.w,acts:()=>{const l=R.words.lvl;return l===0?[['sounds','Letter sounds: learn the sounds of each tile'],['blend','Blend words at Level 1']]:l<8?[['blend',`Blend words at Level ${l+1}`],['words',`Word lists at Level ${l+1}`],['syl','Syllables: clap the parts of longer words']]:[['words',`Word lists at Level ${Math.min(l+1,10)}`],['para','Tap hard words in articles to hear them split into syllables']]}},
+   {k:'u',n:'Understanding what you read',lvl:R.under?(R.under.lvl?PASSAGES[R.under.lvl-1].y+' passage':'Below Year 1'):'',y:Y.u,acts:()=>{const l=R.under.lvl;return l<=3?[['para','Read a story, then check the lesson plan it makes'],['comp','Comprehension skills: main idea, inference and characters']]:[['para','Read an article, then do its pop quiz'],['comp','Advanced skills: central idea, evidence and bias']]}},
+   {k:'v',n:'Vocabulary',lvl:R.vocab?`${VSIZE[R.vocab.band]} words`:'',y:Y.v,acts:()=>[['vocq',`Word meanings: ${VBAND_NAMES[Math.min(R.vocab.band,5)]}`],['vocab','My words: flashcards of saved words']]},
+   {k:'g',n:'Grammar',lvl:R.gram?`Level ${R.gram.lvl} of 5`:'',y:Y.g,acts:()=>[['gram',`Grammar practice at ${GRAM[Math.min(R.gram.lvl,4)].name} (${GRAM[Math.min(R.gram.lvl,4)].y})`]]}].filter(a=>a.y!=null);
+  A.forEach(a=>{a.gap=Math.max(.5,target-a.y)});const sum=A.reduce((s,a)=>s+a.gap,0);A.forEach(a=>{const x=10*a.gap/sum;a.blocks=Math.max(1,Math.floor(x));a.rem=x-Math.floor(x)});let left=10-A.reduce((t,a)=>t+a.blocks,0);[...A].sort((x,y)=>y.rem-x.rem).forEach(a=>{if(left>0){a.blocks++;left--}});while(left<0){const m=[...A].sort((x,y)=>y.blocks-x.blocks)[0];m.blocks--;left++}
+  const order=[...A].sort((x,y)=>y.gap-x.gap);const blocks=[];order.forEach(a=>{for(let i=0;i<a.blocks;i++)blocks.push(a)});
+  const days=['Monday','Tuesday','Wednesday','Thursday','Friday'].map((d,i)=>({d,items:[]}));let di=0;
+  for(let r=0;r<blocks.length;r++){days[di%5].items.push(blocks[r]);di++}
+  const missing=PARTS.filter(p=>!R[p[0]]).map(p=>p[1]);
+  box.innerHTML=`<div class="res"><div><div class="count">${esc(curProf().name)} · school year ${target} · from the placement check</div><h2 style="font-size:clamp(28px,4vw,40px);line-height:1.1">${order[0].gap>1?`Focus first on ${esc(order[0].n.toLowerCase())}`:'Working close to year level: keep building all four areas'}</h2></div>
+   <div class="lvls">${A.map(a=>`<div class="card lv4"><span class="count">${esc(a.n)}</span><strong>${esc(yLabel(a.y))}</strong><span class="hint">${esc(a.lvl)}</span><div class="meter"><span style="width:${Math.min(100,a.y/target*100)}%"></span></div><span class="hint">${a.y>=target?'At or above school year':`${Math.round((target-a.y)*10)/10} years below school year`}</span></div>`).join('')}</div>
+   ${missing.length?`<p class="hint">Not checked yet: ${missing.map(esc).join(', ')}. <button class="btn" data-nav="check" style="min-height:36px">Finish the check</button></p>`:''}
+   <div class="card"><h2>Weekly plan: 5 days, about 20 minutes a day</h2><p class="hint">Areas furthest below school year get the most time.</p><div class="week">${days.map(x=>`<div><b>${x.d}</b>${x.items.map(a=>`<span class="blk b-${a.k}">${esc(a.n)} · 10 min</span>`).join('')}</div>`).join('')}</div></div>
+   <div class="split">${order.map(a=>`<div class="card"><span class="count">${a.blocks*10} minutes a week</span><h2>${esc(a.n)}</h2><ul class="acts">${a.acts().map(([t,x])=>`<li><button class="linkb" data-nav="${t}">${esc(x)}</button></li>`).join('')}</ul></div>`).join('')}</div>
+   <p class="hint">Levels are estimates from a short check. Re-run a part every few weeks to update the plan.</p></div>`}
+
+/* ---------- practice: word lists, word meanings, grammar ---------- */
+let wp=null,vq=null,gp=null;
+function lvlPicker(cur,n,attr,label){return `<div class="chips" style="justify-content:flex-start;margin:12px 0 4px">${Array.from({length:n},(_,i)=>`<button data-${attr}="${i}" aria-pressed="${i===cur}">${label(i)}</button>`).join('')}</div>`}
+function renderWords(){const L=wordLevels(),R=placeRes();if(!wp){const l=R.words?Math.min(R.words.lvl,9):0;wp={l,i:0,order:shuf(L[l].words.map((_,i)=>i)),show:false}}const lv=L[wp.l],k=wp.order[wp.i],w=lv.words[k],sc=(st.wl||{})[wp.l]||{n:0,c:0};
+  $('wbox').innerHTML=`<h2 style="font-size:clamp(26px,3.5vw,34px)">Word lists</h2><p class="hint">Read each word out loud, then check it. ${R.words?`Your placement level is ${R.words.lvl}.`:''}</p>${lvlPicker(wp.l,L.length,'wl',i=>String(i+1))}
+   <div class="card board" style="margin-top:14px"><span class="count">${esc(lv.name)}: ${esc(lv.sub)} · word ${wp.i+1} of ${lv.words.length}</span><p class="rd ptw">${esc(w)}</p>
+   ${wp.show?`<div class="chunks">${lv.parts[k].map(s=>`<button class="chunk" data-hw="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+   <div class="ctl"><button class="btn" id="wsyl">${wp.show?'Hide':'Show'} syllables</button><button class="btn" id="whear">Hear it</button></div>
+   <div class="ctl"><button class="btn ok" id="wok">I read it</button><button class="btn" id="wno">Not yet</button></div><span class="hint">This level: ${sc.c} of ${sc.n} read first time</span></div>`}
+function wordsClick(b){const d=b.dataset,L=wordLevels();
+  if(d.wl!=null){wp={l:+d.wl,i:0,order:shuf(L[+d.wl].words.map((_,i)=>i)),show:false};renderWords();return true}
+  if(d.hw){say(d.hw,st.set.rate*.8);return true}
+  const w=()=>L[wp.l].words[wp.order[wp.i]],next=ok=>{st.wl=st.wl||{};const s=st.wl[wp.l]=st.wl[wp.l]||{n:0,c:0};s.n++;if(ok){s.c++;st.learned[w()]=true;earn(1)}else say(w(),st.set.rate*.8);wp.i=(wp.i+1)%L[wp.l].words.length;if(wp.i===0)wp.order=shuf(wp.order);wp.show=false;save();renderWords()};
+  const a={wsyl:()=>{wp.show=!wp.show;renderWords()},whear:()=>{const p=L[wp.l].parts[wp.order[wp.i]];sayQueue([...p.map(s=>({t:s,r:st.set.rate*.8,gap:300})),{t:w()}])},wok:()=>next(true),wno:()=>next(false)};
+  if(a[b.id]){a[b.id]();return true}return false}
+function renderVocq(){const R=placeRes();if(!vq){vq={b:R.vocab?Math.min(R.vocab.band,5):0};newVocq()}const it=vq.it,sc=(st.vb||{})[vq.b]||{n:0,c:0};
+  $('vqbox').innerHTML=`<h2 style="font-size:clamp(26px,3.5vw,34px)">Word meanings</h2><p class="hint">Choose the meaning. Missed words are saved to My words for review. ${R.vocab?`Your placement: ${esc(VBAND_NAMES[Math.min(R.vocab.band,5)])}.`:''}</p>${lvlPicker(vq.b,VBANDS.length,'vb',i=>'Band '+(i+1))}
+   <div class="card" style="display:grid;gap:14px;margin-top:14px"><span class="count">${esc(VBAND_NAMES[vq.b])} · ${sc.c} of ${sc.n} right so far</span><p class="rd ptw" style="text-align:left">${esc(it.w)}</p><div class="ctl" style="justify-content:flex-start"><button class="btn" data-hw="${esc(it.w)}">Hear the word</button></div>
+   <div class="copts">${it.o.map((o,i)=>`<button class="opt copt ${vq.done?(o===it.a?'right':i===vq.pick?'wrong':''):''}" data-vo="${i}" ${vq.done?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+   ${vq.done?`<div class="cfb ${vq.ok?'good':'bad'}"><b>${vq.ok?'Correct!':'Not quite.'}</b> <b>${esc(it.w)}</b> means ${esc(it.a)}.${vq.ok?'':' Saved to My words.'}</div><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="vqnext">Next word</button></div>`:''}</div>`}
+function newVocq(){const band=VBANDS[vq.b],pool=band.filter(x=>x[0]!==(vq.it&&vq.it.w)),[w,m]=pool[Math.floor(Math.random()*pool.length)];vq.it={w,a:m,o:shuf([m,...shuf(band.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[1])])};vq.done=false;vq.pick=-1}
+function vocqClick(b){const d=b.dataset;
+  if(d.vb!=null){vq.b=+d.vb;newVocq();renderVocq();return true}
+  if(d.hw){say(d.hw,st.set.rate*.85);return true}
+  if(d.vo!=null&&!vq.done){const i=+d.vo,it=vq.it;vq.pick=i;vq.done=true;vq.ok=it.o[i]===it.a;st.vb=st.vb||{};const s=st.vb[vq.b]=st.vb[vq.b]||{n:0,c:0};s.n++;
+    if(vq.ok){s.c++;earn(1);say('Correct!')}else{st.vocab=st.vocab||{};if(!st.vocab[it.w])st.vocab[it.w]={pos:'',m:it.a,from:'Word meanings',known:0,added:todayStr()};say(it.w+' means '+it.a)}save();renderVocq();return true}
+  if(b.id==='vqnext'){newVocq();renderVocq();return true}return false}
+function renderGram(){const R=placeRes();if(!gp){gp={l:R.gram?Math.min(R.gram.lvl,4):0};newGq()}const L=GRAM[gp.l],q=gp.q,sc=(st.gr||{})[gp.l]||{n:0,c:0};
+  $('gbox').innerHTML=`<h2 style="font-size:clamp(26px,3.5vw,34px)">Grammar practice</h2><p class="hint">${R.gram?`Your placement: grammar level ${R.gram.lvl} of 5.`:'Do the grammar part of the placement check to find your level.'}</p>${lvlPicker(gp.l,GRAM.length,'gl',i=>`${GRAM[i].name} · ${GRAM[i].y}`)}
+   <div class="card" style="display:grid;gap:14px;margin-top:14px"><span class="count">${esc(L.name)} (${esc(L.y)}) · ${sc.c} of ${sc.n} right so far</span><p style="font-size:20px;font-weight:600;margin:0">${esc(q[0])}</p>
+   <div class="copts">${gp.o.map((o,i)=>`<button class="opt copt ${gp.done?(o===q[1][0]?'right':i===gp.pick?'wrong':''):''}" data-go="${i}" ${gp.done?'disabled':''}>${esc(o)}</button>`).join('')}</div>
+   ${gp.done?`<div class="cfb ${gp.ok?'good':'bad'}"><b>${gp.ok?'Correct!':'Not quite.'}</b> ${gp.ok?'':`The answer is: <b>${esc(q[1][0])}</b> `}${esc(q[2])}</div><div class="ctl" style="justify-content:flex-start"><button class="btn go" id="gnext">Next question</button></div>`:'<div class="ctl" style="justify-content:flex-start"><button class="btn" id="gread">Read it to me</button></div>'}</div>`}
+function newGq(){const Q=GRAM[gp.l].qs;let q;do{q=Q[Math.floor(Math.random()*Q.length)]}while(Q.length>1&&gp.q===q);gp.q=q;gp.o=shuf(q[1]);gp.done=false;gp.pick=-1}
+function gramClick(b){const d=b.dataset;
+  if(d.gl!=null){gp.l=+d.gl;gp.q=null;newGq();renderGram();return true}
+  if(d.go!=null&&!gp.done){const i=+d.go;gp.pick=i;gp.done=true;gp.ok=gp.o[i]===gp.q[1][0];st.gr=st.gr||{};const s=st.gr[gp.l]=st.gr[gp.l]||{n:0,c:0};s.n++;if(gp.ok){s.c++;earn(1);say('Correct!')}save();renderGram();return true}
+  const a={gnext:()=>{newGq();renderGram()},gread:()=>sayQueue([{t:gp.q[0],gap:400},...gp.o.map((o,i)=>({t:`${i+1}. ${o}`,gap:300}))])};
+  if(a[b.id]){a[b.id]();return true}return false}
+
 /* ---------- progress ---------- */
-function renderProg(){if(track()==='adv'){const C=CMP().map(k=>({k,r:cscore(k.id)})),m=C.filter(x=>x.r.s>=80).length,d=st.para;
+function renderProg(){renderProg0();const R=placeRes(),Y=levels(),c=[['Reading words',Y.w],['Understanding',Y.u],['Vocabulary',Y.v],['Grammar',Y.g]].filter(x=>x[1]!=null);
+  if(c.length)$('pstats').insertAdjacentHTML('afterbegin',c.map(([n,y])=>`<div class="stat"><strong style="font-size:clamp(24px,3vw,32px)">${esc(yLabel(y))}</strong>${esc(n)} (placement)</div>`).join(''))}
+function renderProg0(){if(track()==='adv'){const C=CMP().map(k=>({k,r:cscore(k.id)})),m=C.filter(x=>x.r.s>=80).length,d=st.para;
   $('pstats').innerHTML=`<div class="stat"><strong>${st.stars}</strong>stars earned</div><div class="stat"><strong>${m}</strong>of ${C.length} skills at 80 or more</div><div class="stat"><strong>${d?d.acc+'%':'–'}</strong>accuracy on the last article</div><div class="stat"><strong>${streak()}</strong>${streak()===1?'day':'days'} in a row</div>`;
   $('pbh').textContent='Advanced skills';$('plh').textContent='Hard words practised';
   $('pbars').innerHTML=C.map(({k,r})=>`<div class="bar"><b style="font-weight:600">${esc(k.n.split(' ').slice(0,2).join(' '))}</b><div><span style="width:${r.s}%"></span></div><em>${r.s} / 100</em></div>`).join('');
@@ -885,16 +1049,19 @@ function renderProg(){if(track()==='adv'){const C=CMP().map(k=>({k,r:cscore(k.id
   const cm=CMP().map(k=>({k,r:cscore(k.id)})).filter(x=>x.r.n);$('pbars').insertAdjacentHTML('beforeend',cm.length?'<h2 style="margin-top:16px">Understanding skills</h2>'+cm.map(({k,r})=>`<div class="bar"><b style="font-weight:600">${esc(k.n.split(' ').slice(0,3).join(' '))}</b><div><span style="width:${r.s}%"></span></div><em>${r.s} / 100</em></div>`).join(''):'');
   const ls=Object.keys(st.learned);$('plist').innerHTML=ls.length?ls.map(w=>`<span>${esc(w)}</span>`).join(''):'<p class="hint">Words you blend and mark as read will show up here.</p>'}
 
-function render(){renderHead();({check:renderCheck,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,comp:renderComp,vocab:renderVocab,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
+function render(){renderHead();({check:renderPlace,plan:renderLesson,words:renderWords,vocq:renderVocq,gram:renderGram,sounds:renderSounds,blend:renderBlend,syl:renderSyl,read:renderRead,para:renderPara,comp:renderComp,vocab:renderVocab,pick:()=>{if(!quiz)newQuiz()},prog:renderProg})[st.tab]();save()}
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(st.tab==='check'&&b.closest('#cbox')&&checkClick(b))return;
+  if(d.nav){if(synth)synth.cancel();$('vpop').hidden=true;st.tab=d.nav;render();try{window.scrollTo(0,0)}catch(_){}return}
+  if(st.tab==='check'&&b.closest('#cbox')&&placeClick(b))return;
+  if(st.tab==='words'&&b.closest('#wbox')&&wordsClick(b))return;
+  if(st.tab==='vocq'&&b.closest('#vqbox')&&vocqClick(b))return;
+  if(st.tab==='gram'&&b.closest('#gbox')&&gramClick(b))return;
   if(st.tab==='para'&&b.closest('#pbox')&&paraClick(b))return;
   if(st.tab==='comp'&&b.closest('#compbox')&&compClick(b))return;
   if(st.tab==='vocab'&&b.closest('#vbox')&&vocabClick(b))return;
   if(d.l!=null){st.level=+d.l;st.bi=0;st.ri=0;quiz=null;render();return}
-  if(d.tab){if(synth)synth.cancel();st.tab=d.tab;render();return}
   if(d.si!=null){st.si=+d.si;renderSounds();hearSound();save();return}
   if(d.bp!=null){const g=lvl().words[st.bi].parts[+d.bp];say(SND[g]||g,st.set.rate*.8);return}
   if(d.yc!=null){say(sylList()[st.yi][0][+d.yc]);return}
@@ -914,21 +1081,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(act[b.id])act[b.id]()});
 const num=(id,k,f)=>$(id).addEventListener('input',e=>{st.set[k]=f(e.target.value);applySet();save()});
 num('ssize','size',Number);num('sls','ls',Number);num('slh','lh',Number);num('srate','rate',Number);
-function switchTo(id){$('vpop').hidden=true;vs={art:0,fc:null};if(synth)synth.cancel();save();prof.cur=id;saveProf();st=load();if(!st.diag&&track()==='core'&&!st.para)st.tab='check';pr=null;cs=null;ck=null;quiz=null;applySet();render()}
+function switchTo(id){$('vpop').hidden=true;vs={art:0,fc:null};if(synth)synth.cancel();save();prof.cur=id;saveProf();st=load();if(!st.place)st.tab='check';pr=null;cs=null;ck=null;quiz=null;if(pl&&pl.live)stopMic(()=>{},pl);pl=null;wp=null;vq=null;gp=null;applySet();render()}
 $('who').addEventListener('change',e=>switchTo(e.target.value));
 $('stren').addEventListener('click',()=>{const v=$('stname').value.trim();if(!v)return;curProf().name=v.slice(0,40);saveProf();renderHead()});
-$('stadd').addEventListener('click',()=>{const v=$('stnew').value.trim()||('Student '+(prof.list.length+1));const id='s'+Date.now().toString(36);prof.list.push({id,name:v.slice(0,40),track:$('sttrack').value});$('stnew').value='';switchTo(id)});
+$('stadd').addEventListener('click',()=>{const v=$('stnew').value.trim()||('Student '+(prof.list.length+1));const id='s'+Date.now().toString(36);prof.list.push({id,name:v.slice(0,40),track:$('sttrack').value,year:$('sttrack').value==='adv'?9:7});$('stnew').value='';switchTo(id)});
 $('sfont').addEventListener('change',e=>{st.set.font=e.target.value;applySet();save()});
 $('svoice').addEventListener('change',e=>{st.set.voice=e.target.value;save();say('Hello! Let us read.')});
 $('sruler').addEventListener('change',e=>{st.set.ruler=e.target.checked;applySet();save()});
 $('pbox').addEventListener('click',e=>{const sp=e.target.closest('#ppass span[data-i]');if(!sp||track()!=='adv'||!pr)return;const k=+sp.dataset.i;showWord(storyWords(pr.s)[k].d,sentenceOf(pr.s,k),STR()[pr.s].t)});
 $('vbox').addEventListener('change',e=>{if(e.target.id==='vart'){vs.art=+e.target.value;renderVocab()}});
 $('pbox').addEventListener('change',e=>{if(!pr)return;if(e.target.id==='prec')pr.recOn=e.target.checked;if(e.target.id==='pauto')pr.autoOn=e.target.checked});
-$('cbox').addEventListener('change',e=>{if(!ck)return;if(e.target.id==='crec')ck.recOn=e.target.checked;if(e.target.id==='cauto')ck.autoOn=e.target.checked});
+$('cbox').addEventListener('change',e=>{if(pl&&e.target.id==='plauto')pl.autoOn=e.target.checked});
+$('styear').addEventListener('change',e=>{curProf().year=+e.target.value;saveProf();renderHead();if(st.tab==='plan')renderLesson()});
 $('rsent').addEventListener('pointermove',e=>{if(!st.set.ruler)return;const r=$('rsent').getBoundingClientRect(),ru=$('ruler');if(ru)ru.style.top=(e.clientY-r.top)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden){$('panel').hidden=true;$('gear').focus()}});
 
-function start(seed){st=load(seed);if(!st.diag&&track()==='core')st.tab='check';if(!synth)$('nospeech').hidden=false;else{loadVoices();synth.onvoiceschanged=loadVoices}applySet();render()}
+function start(seed){st=load(seed);if(!st.place)st.tab='check';if(!synth)$('nospeech').hidden=false;else{loadVoices();synth.onvoiceschanged=loadVoices}applySet();render()}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

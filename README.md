@@ -4,7 +4,17 @@ A learn-to-read web app for early, struggling and dyslexic readers. It is a sing
 
 ## What it does
 
-- **Reading check**: letter sounds, word reading and a timed page read aloud. It sets a starting level and a help plan.
+The app has a light theme with a left-hand menu grouped into Start, Reading: words, Reading: understanding, Vocabulary, Grammar and My progress. On phones the menu becomes a scrolling strip at the top.
+
+- **Placement check**: four adaptive parts that each get harder as the student succeeds and stop when it gets too hard.
+  - *Reading: words*: words read aloud, 5 per level across 10 levels (one-syllable words up to academic words like "simultaneously"). Pass 4 of 5 to move up. A helper marks each word, and on the website speech recognition can mark words it hears.
+  - *Reading: understanding*: graded passages from Year 1 to Years 9 to 10, 3 questions each. The start passage comes from the word result, and it moves up or down.
+  - *Vocabulary*: choose the meaning of a word from 4 choices (or "I don't know") across 6 bands, giving an estimated vocabulary size. Missed words go to My words.
+  - *Grammar*: 5 levels of grammar questions (Years 1 to 2 up to Years 9 to 10).
+- **My lesson plan**: shows each area as an approximate school year, compares it with the student's school year, and builds a 5-day week of 10-minute blocks. Areas furthest behind get the most time, with links to the right activities and levels.
+- **Word lists**: 10 levels of words to read aloud, with syllable splits and read-aloud.
+- **Word meanings**: vocabulary practice by band.
+- **Grammar practice**: grammar questions by level with an explanation after each answer.
 - **Sounds**: 34 letter and letter-team tiles with pictures and example words.
 - **Blend words**: tap each sound or syllable, then blend the tiles into a word. Levels 1 to 4 are one-syllable words (short a, short vowels, sh/ch/th/ck, vowel teams). Levels 5 to 8 are two-syllable words, two-syllable words with letter teams, three-syllable words and four-syllable words. Finishing a level offers the next one.
 - **Syllables**: clap through longer words part by part.
@@ -17,7 +27,7 @@ A learn-to-read web app for early, struggling and dyslexic readers. It is a sing
 
 ## Students and tracks
 
-Reading settings has a Students section. Each student has their own progress and settings on the device, and one of two tracks:
+Settings and students has a Students section. Each student has their own progress, settings and school year on the device, and one of two tracks. The placement check sets the track automatically (Advanced when understanding or vocabulary is at about Year 7 or above):
 
 - **Learn to read**: sounds, blending, syllables, Levels 1 to 8, teen-interest stories and Year 4 to 6 comprehension.
 - **Advanced reading (Years 7 to 10)**: 15 non-fiction articles for teenagers (sport science, gaming and technology, science, culture and history, debates) with Listen first (the app reads the article aloud with highlighting), automatic marking on by default (words light up as speech recognition hears them), a reading report (accuracy level, speed band for Years 7 to 10), a 4-question pop quiz on content and vocabulary after every article, tap-any-word meanings (built-in glossary of the hard words in each article, with an online dictionary for other words on the website), a My words library with flashcards, lesson plans, word analysis for roots, prefixes, suffixes and very long words, and 10 advanced skills (central idea, evidence, bias, persuasive techniques, tone, Greek and Latin roots, academic vocabulary, connectives, arguments and fallacies, theme and point of view).
