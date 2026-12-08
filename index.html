@@ -164,6 +164,11 @@ ul.cpass{padding-left:2em}
 .blk{display:block;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;border-left:5px solid}
 .b-w{background:#e6eeff;border-color:var(--blue)}.b-u{background:#e2f4ec;border-color:var(--ok)}.b-v{background:#fdebe7;border-color:var(--coral)}.b-g{background:#efe7fa;border-color:var(--plum)}
 .acts{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}.acts .linkb::before{content:'▸ ';text-decoration:none;display:inline-block;margin-right:4px}
+.login{position:fixed;inset:0;z-index:50;background:var(--page);display:grid;place-items:center;padding:20px;overflow-y:auto}.login[hidden]{display:none}
+.lgcard{width:min(440px,100%);display:grid;gap:14px;text-align:center;justify-items:center}
+.lgwho{display:grid;gap:10px;width:100%}.lgwho .btn{min-height:64px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:14px}.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--deep)}.dots i.on{background:var(--deep)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:10px}.pad .btn{min-height:64px;font-size:24px;padding:0}
 .linkb{border:0;background:none;padding:2px 0;color:var(--blue);font-weight:600;text-align:left;text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -175,6 +180,7 @@ ul.cpass{padding-left:2em}
   <label class="who"><span>Student</span><select id="who" aria-label="Student"></select></label>
   <nav class="menu" id="menu" aria-label="Sections"></nav>
   <button class="gear" id="gear" aria-controls="panel">Settings and students</button>
+  <button class="gear" id="logout">Log out</button>
 </aside>
 <main>
   <div class="lv" id="lv" aria-label="Level" hidden></div>
@@ -256,6 +262,7 @@ ul.cpass{padding-left:2em}
 </main>
 </div>
 
+<div class="login" id="login" hidden role="dialog" aria-label="Log in"></div>
 <div class="vpop card" id="vpop" hidden role="dialog" aria-label="Word meaning"></div>
 <aside class="panel" id="panel" hidden aria-label="Reading settings">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2>Reading settings</h2><button class="btn" id="pclose">Done</button></div>
@@ -276,6 +283,7 @@ ul.cpass{padding-left:2em}
   <label for="stnew">Add a student</label><input id="stnew" class="tin" placeholder="Name">
   <select id="sttrack" style="margin-top:8px"><option value="core">Learn to read (sounds to Year 4–6 skills)</option><option value="adv">Advanced reading (Years 7–10)</option></select>
   <div class="ctl" style="justify-content:flex-start;margin-top:10px"><button class="btn go" id="stadd">Add student</button></div>
+  <h2 style="margin-top:28px">PINs</h2><p class="hint">Each student logs in with a 4-digit PIN. Reset a PIN if it is forgotten, and the student chooses a new one at the next log in.</p><div id="pinlist" style="display:grid;gap:8px"></div>
   <p class="hint">Each student has their own progress and settings on this device.</p>
 </aside>
 
@@ -1087,9 +1095,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 const num=(id,k,f)=>$(id).addEventListener('input',e=>{st.set[k]=f(e.target.value);applySet();save()});
 num('ssize','size',Number);num('sls','ls',Number);num('slh','lh',Number);num('srate','rate',Number);
 function switchTo(id){$('vpop').hidden=true;vs={art:0,fc:null};if(synth)synth.cancel();save();prof.cur=id;saveProf();st=load();if(!st.place)st.tab='check';pr=null;cs=null;ck=null;quiz=null;if(pl&&pl.live)stopMic(()=>{},pl);pl=null;wp=null;vq=null;gp=null;applySet();render()}
-$('who').addEventListener('change',e=>switchTo(e.target.value));
+$('who').addEventListener('change',e=>{const id=e.target.value;e.target.value=prof.cur;lg={id,pin:''};renderLogin()});
+/* ---------- PIN log in ---------- */
+const hashPin=p=>{let h=5381;for(const ch of 'sio:'+p)h=(Math.imul(h,33)^ch.charCodeAt(0))>>>0;return h.toString(36)};
+let lg={id:null,pin:''};
+function renderLogin(){const box=$('login');box.hidden=false;$('panel').hidden=true;$('vpop').hidden=true;if(synth)synth.cancel();
+  if(!lg.id){box.innerHTML=`<div class="card lgcard"><h1 class="brand" style="margin:0">Sound It Out</h1><h2>Who is reading?</h2><div class="lgwho">${prof.list.map(x=>`<button class="btn" data-lg="${esc(x.id)}"><span>${esc(x.name)}</span><span class="hint">Year ${esc(x.year||7)}</span></button>`).join('')}</div></div>`;return}
+  const p=prof.list.find(x=>x.id===lg.id);if(!p){lg={id:null,pin:''};renderLogin();return}
+  box.innerHTML=`<div class="card lgcard"><h2 style="margin:0">${esc(p.name)}</h2><p class="hint" style="font-size:17px">${!p.pin?(lg.first?'Type the same PIN again to confirm it.':'Choose a 4-digit PIN. You will use it every time you log in.'):'Type your 4-digit PIN.'}</p>
+    <div class="dots" aria-label="${lg.pin.length} of 4 digits">${[0,1,2,3].map(i=>`<i class="${i<lg.pin.length?'on':''}"></i>`).join('')}</div><p class="fb" style="color:var(--coral);font-size:16px" aria-live="polite">${esc(lg.err||'')}</p>
+    <div class="pad">${['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>k===''?'<span></span>':`<button class="btn" data-key="${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?'⌫':k}</button>`).join('')}</div>
+    <div class="ctl"><button class="btn" data-lgback="1">Not me</button></div>${p.pin?'<p class="hint">Forgot the PIN? A teacher can reset it in Settings and students.</p>':''}</div>`}
+function lgKey(k){if(k==='del'){lg.pin=lg.pin.slice(0,-1);lg.err='';renderLogin();return}if(lg.pin.length>=4)return;lg.pin+=k;lg.err='';
+  if(lg.pin.length<4){renderLogin();return}const p=prof.list.find(x=>x.id===lg.id);
+  if(!p.pin){if(!lg.first){lg.first=lg.pin;lg.pin='';renderLogin();return}
+    if(lg.first!==lg.pin){lg={id:p.id,pin:'',err:"The PINs didn't match. Choose a PIN again."};renderLogin();return}p.pin=hashPin(lg.pin);saveProf();enterAs(p.id);return}
+  if(hashPin(lg.pin)===p.pin){enterAs(p.id);return}lg={id:p.id,pin:'',err:'That PIN is not right. Try again.'};renderLogin()}
+function enterAs(id){try{sessionStorage.setItem('sio-who',id)}catch(e){}lg={id:null,pin:''};$('login').hidden=true;if(id!==prof.cur)switchTo(id);else render()}
+function logout(){try{sessionStorage.removeItem('sio-who')}catch(e){}save();lg={id:null,pin:''};renderLogin()}
+function renderPins(){$('pinlist').innerHTML=prof.list.map(x=>`<div class="vrow"><b>${esc(x.name)}</b><span class="hint">${x.pin?'PIN set':'No PIN yet'}</span>${x.pin?`<button class="btn" data-rpin="${esc(x.id)}">Reset PIN</button>`:''}</div>`).join('')}
+$('login').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=b.dataset;
+  if(d.lg){lg={id:d.lg,pin:''};renderLogin()}else if(d.lgback){lg={id:null,pin:''};renderLogin()}else if(d.key)lgKey(d.key)});
+document.addEventListener('keydown',e=>{if($('login').hidden||!lg.id)return;if(/^[0-9]$/.test(e.key))lgKey(e.key);else if(e.key==='Backspace')lgKey('del')});
+$('logout').addEventListener('click',logout);
+$('pinlist').addEventListener('click',e=>{const b=e.target.closest('[data-rpin]');if(!b)return;const p=prof.list.find(x=>x.id===b.dataset.rpin);if(p){delete p.pin;saveProf();renderPins()}});
+$('gear').addEventListener('click',renderPins);
 $('stren').addEventListener('click',()=>{const v=$('stname').value.trim();if(!v)return;curProf().name=v.slice(0,40);saveProf();renderHead()});
-$('stadd').addEventListener('click',()=>{const v=$('stnew').value.trim()||('Student '+(prof.list.length+1));const id='s'+Date.now().toString(36);prof.list.push({id,name:v.slice(0,40),track:$('sttrack').value,year:$('sttrack').value==='adv'?9:7});$('stnew').value='';switchTo(id)});
+$('stadd').addEventListener('click',()=>{const v=$('stnew').value.trim()||('Student '+(prof.list.length+1));const id='s'+Date.now().toString(36);prof.list.push({id,name:v.slice(0,40),track:$('sttrack').value,year:$('sttrack').value==='adv'?9:7});$('stnew').value='';saveProf();lg={id,pin:''};renderLogin()});
 $('sfont').addEventListener('change',e=>{st.set.font=e.target.value;applySet();save()});
 $('svoice').addEventListener('change',e=>{st.set.voice=e.target.value;save();say('Hello! Let us read.')});
 $('sruler').addEventListener('change',e=>{st.set.ruler=e.target.checked;applySet();save()});
@@ -1101,7 +1133,7 @@ $('styear').addEventListener('change',e=>{curProf().year=+e.target.value;savePro
 $('rsent').addEventListener('pointermove',e=>{if(!st.set.ruler)return;const r=$('rsent').getBoundingClientRect(),ru=$('ruler');if(ru)ru.style.top=(e.clientY-r.top)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden){$('panel').hidden=true;$('gear').focus()}});
 
-function start(seed){st=load(seed);if(!st.place)st.tab='check';if(!synth)$('nospeech').hidden=false;else{loadVoices();synth.onvoiceschanged=loadVoices}applySet();render()}
+function start(seed){let sw=null;try{sw=sessionStorage.getItem('sio-who')}catch(e){}if(sw&&prof.list.some(x=>x.id===sw))prof.cur=sw;else sw=null;st=load(seed);if(!st.place)st.tab='check';if(!synth)$('nospeech').hidden=false;else{loadVoices();synth.onvoiceschanged=loadVoices}applySet();render();if(!sw)renderLogin()}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

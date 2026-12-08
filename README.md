@@ -25,6 +25,10 @@ The app has a light theme with a left-hand menu grouped into Start, Reading: wor
 - **My progress**: stars, a daily streak and words learned per level.
 - **Reading settings**: font (Andika, Lexend, Atkinson Hyperlegible), text size, letter and line spacing, page tint, speech speed and voice.
 
+## Log in
+
+Each student logs in with a 4-digit PIN, chosen the first time they log in. "Log out" in the menu returns to the student picker. A forgotten PIN can be reset under Settings and students. PINs are stored on the device only, so they keep students on their own profile but are not real security.
+
 ## Students and tracks
 
 Settings and students has a Students section. Each student has their own progress, settings and school year on the device, and one of two tracks. The placement check sets the track automatically (Advanced when understanding or vocabulary is at about Year 7 or above):
