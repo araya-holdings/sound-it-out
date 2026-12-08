@@ -6,7 +6,7 @@ A learn-to-read web app for early, struggling and dyslexic readers. It is a sing
 
 The app has a light theme with a left-hand menu grouped into Start, Reading: words, Reading: understanding, Vocabulary, Grammar and My progress. On phones the menu becomes a scrolling strip at the top.
 
-- **Placement check**: four adaptive parts that each get harder as the student succeeds and stop when it gets too hard.
+- **Placement check**: the only menu item until it is finished. After that the menu shows only the activities that fit the results (for example, no letter sounds or one-syllable words for a strong reader, and word lists start near the placement level). Four adaptive parts that each get harder as the student succeeds and stop when it gets too hard.
   - *Reading: words*: words read aloud, 5 per level across 10 levels (one-syllable words up to academic words like "simultaneously"). Pass 4 of 5 to move up. A helper marks each word, and on the website speech recognition can mark words it hears.
   - *Reading: understanding*: graded passages from Year 1 to Years 9 to 10, 3 questions each. The start passage comes from the word result, and it moves up or down.
   - *Vocabulary*: choose the meaning of a word from 4 choices (or "I don't know") across 6 bands, giving an estimated vocabulary size. Missed words go to My words.

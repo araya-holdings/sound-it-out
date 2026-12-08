@@ -360,10 +360,15 @@ function streak(){const set=new Set(st.days);let d=new Date(),n=0;const f=x=>x.g
   if(!set.has(f(d)))d.setDate(d.getDate()-1);while(set.has(f(d))){n++;d.setDate(d.getDate()-1)}return n}
 
 /* ---------- side menu ---------- */
-function renderHead(){if(!SECTIONS.includes(st.tab))st.tab='check';
-  $('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===st.level}" aria-label="${l.name}: ${l.sub}" title="${l.sub}">${i+1}</button>`).join('')+`<span class="hint">${esc(lvl().name)}: ${esc(lvl().sub)}</span>`;
+function placed(){const R=st.place||{};return PARTS.every(p=>R[p[0]])}
+function showTab(id){if(id==='check')return true;if(!placed())return false;const l=st.place.words.lvl;
+  return ({sounds:l<=1,blend:l<8,syl:l>=3&&l<=8,pick:l<=4,read:l<8})[id]??true}
+const wlMin=()=>{const R=st.place||{};return R.words?Math.max(0,Math.min(R.words.lvl,9)-1):0};
+const blMin=()=>Math.min(wlMin(),7);
+function renderHead(){if(!SECTIONS.includes(st.tab)||!showTab(st.tab))st.tab=placed()?'plan':'check';if(st.level<blMin()){st.level=blMin();st.bi=0;st.ri=0}
+  $('lv').innerHTML=LEVELS.map((l,i)=>i<blMin()?'':`<button data-l="${i}" aria-pressed="${i===st.level}" aria-label="${l.name}: ${l.sub}" title="${l.sub}">${i+1}</button>`).join('')+`<span class="hint">${esc(lvl().name)}: ${esc(lvl().sub)}</span>`;
   const R=st.place||{},done=k=>k==='check'&&['words','under','vocab','gram'].every(p=>R[p]);
-  $('menu').innerHTML=MENU.map(([g,items])=>`<h3>${esc(g)}</h3>`+items.map(([id,n])=>`<button data-nav="${id}" ${id===st.tab?'aria-current="page"':''}>${esc(typeof n==='function'?n():n)}${done(id)?'<span class="tag">Done</span>':''}</button>`).join('')).join('');
+  $('menu').innerHTML=MENU.map(([g,items])=>[g,items.filter(x=>showTab(x[0]))]).filter(x=>x[1].length).map(([g,items])=>`<h3>${esc(g)}</h3>`+items.map(([id,n])=>`<button data-nav="${id}" ${id===st.tab?'aria-current="page"':''}>${esc(typeof n==='function'?n():n)}${done(id)?'<span class="tag">Done</span>':''}</button>`).join('')).join('');
   SECTIONS.forEach(id=>{$(id).hidden=id!==st.tab});$('lv').hidden=!LVTABS.includes(st.tab);
   $('who').innerHTML=prof.list.map(x=>`<option value="${esc(x.id)}" ${x.id===prof.cur?'selected':''}>${esc(x.name)} · Year ${esc(x.year||7)}</option>`).join('');$('stname').value=curProf().name;$('styear').value=String(curProf().year||7)}
 
@@ -920,7 +925,7 @@ let pl=null;
 const PARTS=[['words','Reading: words','Read words out loud. They get harder as you go.'],['under','Reading: understanding','Read short passages and answer questions about them.'],['vocab','Vocabulary','Choose the meaning of each word. The words get harder.'],['gram','Grammar','Answer grammar questions that get harder.']];
 const yLabel=y=>y<=0?'Not yet at Foundation level':y<1?'Foundation':y>=10?'Year 10 or above':'about Year '+Math.round(y);
 function placeRes(){return st.place=st.place||{}}
-function startPart(k,chain){if(synth)synth.cancel();pl={part:k,chain:!!chain,autoOn:k==='words'&&!!SR&&!framed};
+function startPart(k,chain){if(synth)synth.cancel();pl={part:k,chain:chain||false,autoOn:k==='words'&&!!SR&&!framed};
   if(k==='words'){pl.L=wordLevels();pl.lv=0;pl.i=0;pl.ok=0;pl.passed=0;pl.items=shuf(pl.L[0].words).slice(0,5);pl.step='ready'}
   if(k==='under'){const w=placeRes().words;const s=w?(w.lvl<=2?0:w.lvl<=4?1:w.lvl<=6?2:w.lvl<=8?3:w.lvl===9?4:5):2;pl.p=s;pl.tried=[];pl.best=0;pl.step='read'}
   if(k==='vocab'){pl.b=0;pl.i=0;pl.ok=0;pl.passed=0;vItems();pl.step='q'}
@@ -936,17 +941,17 @@ function finishPart(){const R=placeRes(),k=pl.part,d=todayStr();
   if(k==='gram')R.gram={lvl:pl.passed,date:d};
   if(pl.sr||pl.live)stopMic(()=>{},pl);
   syncTrack();earn(3);save();
-  if(pl.chain){const i=PARTS.findIndex(p=>p[0]===k);if(i<PARTS.length-1){startPart(PARTS[i+1][0],true);return}}
+  if(pl.chain){const i=PARTS.findIndex(p=>p[0]===k),nx=PARTS.slice(i+1).find(p=>pl.chain==='all'||!R[p[0]]);if(nx){startPart(nx[0],pl.chain);return}}
   pl=null;if(PARTS.every(p=>R[p[0]])){st.tab='plan';render()}else renderPlace()}
 function syncTrack(){const R=placeRes();if(R.under||R.vocab){const adv=(R.under&&R.under.lvl>=5)||(R.vocab&&R.vocab.band>=4&&(!R.under||R.under.lvl>=4));curProf().track=adv?'adv':'core';saveProf();pr=null;cs=null}}
 function wordMark(ok){if(!pl||pl.part!=='words'||pl.step!=='item')return;if(ok)pl.ok++;pl.i++;
   if(pl.i>=pl.items.length){if(pl.ok>=4){pl.passed=pl.lv+1;if(pl.lv+1<pl.L.length){pl.lv++;pl.i=0;pl.ok=0;pl.items=shuf(pl.L[pl.lv].words).slice(0,5)}else{finishPart();return}}else{finishPart();return}}
   pl.hearFrom=(pl.heard||[]).length;renderPlace()}
 function renderPlace(){const box=$('cbox'),R=placeRes();
-  if(!pl){box.innerHTML=`<h2 style="font-size:clamp(28px,4vw,38px);margin:0 0 6px">Placement check</h2><p class="hint" style="max-width:62ch;font-size:17px">Four short parts find the right level for reading words, understanding, vocabulary and grammar. Each part gets harder as the student succeeds and stops when it gets too hard. The full check takes about 15 minutes, and parts can be done on different days.</p>
-    <div class="pparts">${PARTS.map(([k,n,dsc],i)=>{const r=R[k];const res=!r?'Not done yet':k==='words'?`Level ${r.lvl} of 10, ${yLabel(WY[r.lvl])}`:k==='under'?(r.lvl?`${PASSAGES[r.lvl-1].y} passage understood`:'Below Year 1 passage'):k==='vocab'?`Vocabulary ${VSIZE[r.band]} words`:`Grammar level ${r.lvl} of 5, ${yLabel(GY[r.lvl])}`;
-      return `<div class="card ppart ${r?'done':''}"><span class="count">Part ${i+1}</span><h2>${esc(n)}</h2><p class="hint">${esc(dsc)}</p><p class="pres">${esc(res)}</p><button class="btn ${r?'':'go'}" data-pp="${k}">${r?'Do again':'Start'}</button></div>`}).join('')}</div>
-    <div class="ctl" style="justify-content:flex-start;margin-top:18px"><button class="btn go" id="pall">${PARTS.some(p=>R[p[0]])?'Run the full check again':'Start the full check'}</button>${PARTS.some(p=>R[p[0]])?'<button class="btn" id="pgoplan">See my lesson plan</button>':''}</div>`;return}
+  if(!pl){box.innerHTML=`<h2 style="font-size:clamp(28px,4vw,38px);margin:0 0 6px">Placement check</h2><p class="hint" style="max-width:62ch;font-size:17px">Four short parts find the right level for reading words, understanding, vocabulary and grammar. Each part gets harder as the student succeeds and stops when it gets too hard. It takes about 15 minutes.${placed()?'':' The lessons open once the check is finished.'}</p>
+    <div class="card" style="display:grid;gap:18px;margin-top:18px;max-width:760px">${PARTS.map(([k,n],i)=>{const r=R[k];const [res,f]=!r?['Not done yet',0]:k==='words'?[`Level ${r.lvl} of 10 · ${yLabel(WY[r.lvl])}`,r.lvl/10]:k==='under'?[r.lvl?`${PASSAGES[r.lvl-1].y} passage understood · ${yLabel(UY[r.lvl])}`:'Below the Year 1 passage',r.lvl/6]:k==='vocab'?[`${VSIZE[r.band]} words · ${yLabel(VY[r.band])}`,r.band/6]:[`Level ${r.lvl} of 5 · ${yLabel(GY[r.lvl])}`,r.lvl/5];
+      return `<div style="display:grid;gap:6px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><b>${i+1}. ${esc(n)}</b><span class="${r?'pres':'hint'}">${esc(res)}</span></div><div class="meter"><span style="width:${Math.round(f*100)}%"></span></div></div>`}).join('')}</div>
+    <div class="ctl" style="justify-content:flex-start;margin-top:18px">${placed()?'<button class="btn go" id="pgoplan">See my lesson plan</button><button class="btn" id="pall">Do the check again</button>':`<button class="btn go" id="pall">${PARTS.some(p=>R[p[0]])?'Continue the check':'Start the check'}</button>`}</div>`;return}
   const head=`<div class="ctl" style="justify-content:space-between;margin-bottom:12px"><span class="count">${esc(PARTS.find(p=>p[0]===pl.part)[1])}</span><button class="btn" id="pquit">Stop</button></div>`;
   if(pl.part==='words'){const L=pl.L[pl.lv];
     if(pl.step==='ready'){box.innerHTML=head+`<div class="card board"><h2>Read each word out loud</h2><p class="hint" style="max-width:54ch;font-size:17px">A helper marks each word: "Read it" if it was read correctly without help, or "Not yet" if it was wrong, skipped or needed help. ${SR&&!framed?'With listening switched on, the app also marks words it hears read correctly.':''}</p>${SR&&!framed?`<label style="font-weight:600"><input type="checkbox" id="plauto" ${pl.autoOn?'checked':''} style="width:20px;height:20px;vertical-align:middle"> Listen and mark automatically</label>`:''}<div class="ctl"><button class="btn go" id="pwgo">Start</button></div></div>`;return}
@@ -967,7 +972,7 @@ function placeClick(b){const d=b.dataset;
     if(++pl.i>=4){if(pl.ok>=3){pl.passed=pl.b+1;if(++pl.b<VBANDS.length){vItems();renderPlace()}else finishPart()}else finishPart()}else renderPlace();return true}
   if(d.pg!=null&&pl){const it=pl.items[pl.i];if(+d.pg>=0&&it.o[+d.pg]===it.a)pl.ok++;
     if(++pl.i>=4){if(pl.ok>=3){pl.passed=pl.g+1;if(++pl.g<GRAM.length){gItems();renderPlace()}else finishPart()}else finishPart()}else renderPlace();return true}
-  const a={pall:()=>startPart('words',true),pgoplan:()=>{st.tab='plan';render()},pquit:()=>{if(pl&&(pl.live))stopMic(()=>{},pl);pl=null;renderPlace()},
+  const a={pall:()=>{const R=placeRes();if(placed())startPart('words','all');else startPart(PARTS.find(p=>!R[p[0]])[0],'missing')},pgoplan:()=>{st.tab='plan';render()},pquit:()=>{if(pl&&(pl.live))stopMic(()=>{},pl);pl=null;renderPlace()},
     pwgo:async()=>{pl.step='item';pl.heard=[];pl.hearFrom=0;if(pl.autoOn){pl.onHear=t=>{const w=clean(pl.items[pl.i]||'').toLowerCase();if(w&&t.slice(pl.hearFrom).includes(w)){pl.hearFrom=t.length;wordMark(true)}};await startMic(pl)}renderPlace()},
     pwok:()=>wordMark(true),pwno:()=>wordMark(false),
     pugo:()=>{pl.step='q';pl.qi=0;pl.ok=0;pl.opts=shuf(PASSAGES[pl.p].q[0][1]);renderPlace()}};
@@ -978,7 +983,7 @@ function levels(){const R=placeRes();return {w:R.words?WY[R.words.lvl]:null,u:R.
 function renderLesson(){const box=$('planbox'),R=placeRes(),Y=levels(),target=+(curProf().year||7);
   if(!PARTS.some(p=>R[p[0]])){box.innerHTML=`<div class="card board"><h2>No lesson plan yet</h2><p class="hint">Do the placement check first. The plan is built from its results.</p><button class="btn go" data-nav="check">Go to the placement check</button></div>`;return}
   const A=[
-   {k:'w',n:'Reading words',lvl:R.words?`Level ${R.words.lvl} of 10`:'',y:Y.w,acts:()=>{const l=R.words.lvl;return l===0?[['sounds','Letter sounds: learn the sounds of each tile'],['blend','Blend words at Level 1']]:l<8?[['blend',`Blend words at Level ${l+1}`],['words',`Word lists at Level ${l+1}`],['syl','Syllables: clap the parts of longer words']]:[['words',`Word lists at Level ${Math.min(l+1,10)}`],['para','Tap hard words in articles to hear them split into syllables']]}},
+   {k:'w',n:'Reading words',lvl:R.words?`Level ${R.words.lvl} of 10`:'',y:Y.w,acts:()=>{const l=R.words.lvl;return l===0?[['sounds','Letter sounds: learn the sounds of each tile'],['blend','Blend words at Level 1']]:l<8?[['blend',`Blend words at Level ${l+1}`],['words',`Word lists at Level ${l+1}`],...(l>=3?[['syl','Syllables: clap the parts of longer words']]:[])]:[['words',`Word lists at Level ${Math.min(l+1,10)}`],['para','Tap hard words in articles to hear them split into syllables']]}},
    {k:'u',n:'Understanding what you read',lvl:R.under?(R.under.lvl?PASSAGES[R.under.lvl-1].y+' passage':'Below Year 1'):'',y:Y.u,acts:()=>{const l=R.under.lvl;return l<=3?[['para','Read a story, then check the lesson plan it makes'],['comp','Comprehension skills: main idea, inference and characters']]:[['para','Read an article, then do its pop quiz'],['comp','Advanced skills: central idea, evidence and bias']]}},
    {k:'v',n:'Vocabulary',lvl:R.vocab?`${VSIZE[R.vocab.band]} words`:'',y:Y.v,acts:()=>[['vocq',`Word meanings: ${VBAND_NAMES[Math.min(R.vocab.band,5)]}`],['vocab','My words: flashcards of saved words']]},
    {k:'g',n:'Grammar',lvl:R.gram?`Level ${R.gram.lvl} of 5`:'',y:Y.g,acts:()=>[['gram',`Grammar practice at ${GRAM[Math.min(R.gram.lvl,4)].name} (${GRAM[Math.min(R.gram.lvl,4)].y})`]]}].filter(a=>a.y!=null);
@@ -996,9 +1001,9 @@ function renderLesson(){const box=$('planbox'),R=placeRes(),Y=levels(),target=+(
 
 /* ---------- practice: word lists, word meanings, grammar ---------- */
 let wp=null,vq=null,gp=null;
-function lvlPicker(cur,n,attr,label){return `<div class="chips" style="justify-content:flex-start;margin:12px 0 4px">${Array.from({length:n},(_,i)=>`<button data-${attr}="${i}" aria-pressed="${i===cur}">${label(i)}</button>`).join('')}</div>`}
-function renderWords(){const L=wordLevels(),R=placeRes();if(!wp){const l=R.words?Math.min(R.words.lvl,9):0;wp={l,i:0,order:shuf(L[l].words.map((_,i)=>i)),show:false}}const lv=L[wp.l],k=wp.order[wp.i],w=lv.words[k],sc=(st.wl||{})[wp.l]||{n:0,c:0};
-  $('wbox').innerHTML=`<h2 style="font-size:clamp(26px,3.5vw,34px)">Word lists</h2><p class="hint">Read each word out loud, then check it. ${R.words?`Your placement level is ${R.words.lvl}.`:''}</p>${lvlPicker(wp.l,L.length,'wl',i=>String(i+1))}
+function lvlPicker(cur,n,attr,label,from=0){return `<div class="chips" style="justify-content:flex-start;margin:12px 0 4px">${Array.from({length:n},(_,i)=>i<from?'':`<button data-${attr}="${i}" aria-pressed="${i===cur}">${label(i)}</button>`).join('')}</div>`}
+function renderWords(){const L=wordLevels(),R=placeRes();if(wp&&wp.l<wlMin())wp=null;if(!wp){const l=R.words?Math.min(R.words.lvl,9):0;wp={l,i:0,order:shuf(L[l].words.map((_,i)=>i)),show:false}}const lv=L[wp.l],k=wp.order[wp.i],w=lv.words[k],sc=(st.wl||{})[wp.l]||{n:0,c:0};
+  $('wbox').innerHTML=`<h2 style="font-size:clamp(26px,3.5vw,34px)">Word lists</h2><p class="hint">Read each word out loud, then check it. ${R.words?`Your placement level is ${R.words.lvl}.`:''}</p>${lvlPicker(wp.l,L.length,'wl',i=>String(i+1),wlMin())}
    <div class="card board" style="margin-top:14px"><span class="count">${esc(lv.name)}: ${esc(lv.sub)} · word ${wp.i+1} of ${lv.words.length}</span><p class="rd ptw">${esc(w)}</p>
    ${wp.show?`<div class="chunks">${lv.parts[k].map(s=>`<button class="chunk" data-hw="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
    <div class="ctl"><button class="btn" id="wsyl">${wp.show?'Hide':'Show'} syllables</button><button class="btn" id="whear">Hear it</button></div>
